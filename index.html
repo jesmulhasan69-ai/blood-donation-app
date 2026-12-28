@@ -1,85 +1,4370 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>blood.lagbe</title>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; background: #fdf5f5; color: #2c3e50; }
-    
-    #landingPage {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #b70000, #7a0000);
-      padding: 15px;
-    }
-    .landing-card {
-      background: #ffffff;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      border: 1px solid #f2dede;
-    }
-    .dev-img {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #b70000;
-      box-shadow: 0 4px 10px rgba(183,0,0,0.3);
-    }
-    .enter-btn {
-      background: linear-gradient(135deg, #2e7d32, #1b5e20);
-      color: #fff;
-      border: none;
-      padding: 12px 24px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-      box-shadow: 0 4px 10px rgba(46,125,50,0.3);
-      margin-top: 15px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColorMeta" content="#c8102e">
+<script>/* dark mode: paint-er agei theme boshe, flash hobe na */
+try{var __t=localStorage.getItem("blTheme");if(!__t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)__t="dark";if(__t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<meta name="description" content="blood.lagbe — জরুরি রক্তদাতা খুঁজুন, ডোনার হোন, রক্তের অনুরোধ করুন।">
+<title>blood.lagbe — রক্তদাতা খুঁজুন</title>
+<!-- ============================================================
+  blood.lagbe  v2.4 (joruri button + request match + share poster + dark mode + all-BD joruri number + unique design)  — 2026-12-28
+  v2.3/v2.2/v2.1 purono, deploy korba na — v2.4 final.
+  Firebase config bosale DEMO mode bondho hoye live sync cholbe.
+  Config Muse bosiye dibe, ekhane nije haat dewar dorkar nai.
+============================================================ -->
+<script>
+/* ===== FIREBASE CONFIG (Muse ekhane bosabe) ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const ADMIN_EMAIL = "jesmulhasan69@gmail.com";
+/* Drive photo upload endpoint (Apps Script Web App URL) — Muse/admin ekbar bosabe.
+   Admin Panel thekeo ekbar paste kora jay, member-der kono link lagbe na. */
+const DRIVE_UPLOAD_URL = "";
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--red:#c8102e;--red2:#e63946;--dark:#8f0a20;--bg:#fff5f5;--card:#fff;--text:#2b2b2b;--muted:#7a6a6a;--green:#1a9e4b;--line:#f3d9dc;--shadow:0 4px 16px rgba(200,16,46,.12)}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header.top{background:linear-gradient(135deg,var(--dark),var(--red) 55%,var(--red2));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 20px;border-radius:0 0 26px 26px;box-shadow:var(--shadow)}
+header.top .row{display:flex;align-items:center;gap:10px}
+.logo{font-size:30px;line-height:1}
+h1{margin:0;font-size:27px;letter-spacing:.2px}
+.tag{margin:3px 0 0;font-size:14px;opacity:.95}
+.sync{margin-left:auto;text-align:center;font-size:11px;min-width:52px}
+.dot{width:13px;height:13px;border-radius:50%;background:#ffc107;margin:0 auto 3px;border:2px solid #fff}
+.dot.green{background:#2ee66b}.dot.red{background:#ff5252}
+.dot.pulse{animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.4}to{opacity:1}}
+.demo-banner{display:none;background:#fff3cd;color:#7a5b00;border:1px solid #ffe08a;border-radius:14px;padding:10px 12px;margin:14px 0 0;font-size:14px;font-weight:600}
+.view{display:none;padding-top:16px}
+.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px;font-size:19px;color:var(--dark)}
+.total-num{font-size:42px;font-weight:800;color:var(--red);line-height:1}
+.total-lab{color:var(--muted);font-size:14px;margin-top:4px}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.gchip{border:2px solid var(--line);background:#fff8f8;border-radius:16px;padding:10px 2px;text-align:center;cursor:pointer;font-family:inherit}
+.gchip:active{transform:scale(.97)}
+.gchip b{display:block;font-size:19px;color:var(--red)}
+.gchip span{font-size:13px;color:var(--muted)}
+.gchip.sel{border-color:var(--red);background:var(--red)}
+.gchip.sel b,.gchip.sel span{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 0;text-align:center}
+.tile .ic{width:58px;height:58px;margin:0 auto 6px;border-radius:20px;background:linear-gradient(145deg,#ffe3e7,#ffc9d1);display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:var(--shadow)}
+.tile span{font-size:12.5px;font-weight:700;color:var(--text);display:block;line-height:1.25}
+.big-btn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:var(--shadow);margin:10px 0}
+.big-btn:active{transform:scale(.99)}
+.big-btn.ghost{background:#fff;color:var(--red);border:2px solid var(--red);box-shadow:none}
+.big-btn.green{background:linear-gradient(135deg,#128a43,#1fbf5f)}
+label{display:block;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+label .req{color:var(--red)}
+input,select,textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:13px;color:var(--muted);margin-top:5px}
+.err{display:none;background:#ffe3e7;color:var(--dark);border-radius:12px;padding:11px 13px;margin:12px 0;font-weight:700;font-size:14.5px}
+.ok{display:none;background:#e2f7e9;color:#0d6e34;border-radius:12px;padding:11px 13px;margin:12px 0;font-weight:700;font-size:14.5px}
+.switch-row{display:flex;align-items:center;gap:12px;background:#fff8f8;border:2px solid var(--line);border-radius:14px;padding:13px;margin-top:14px}
+.switch-row .lab{flex:1;font-weight:700;font-size:15px}
+.switch{position:relative;width:56px;height:32px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;background:#d8c9cb;border-radius:99px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch input:checked + .slider{background:var(--green)}
+.switch input:checked + .slider:before{transform:translateX(24px)}
+.radio-row{display:flex;gap:9px}
+.radio-row label{flex:1;margin:0}
+.radio-row input{display:none}
+.radio-row span{display:block;text-align:center;padding:13px 4px;border:2px solid var(--line);border-radius:14px;font-weight:700;cursor:pointer;background:#fff}
+.radio-row input:checked + span{border-color:var(--red);background:#ffe9ec;color:var(--dark)}
+.donor{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:11px;box-shadow:var(--shadow)}
+.badge-group{flex:none;width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,var(--red),var(--dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800}
+.donor .info{flex:1;min-width:0}
+.donor .name{font-size:17px;font-weight:800}
+.donor .place{color:var(--muted);font-size:14px;margin-top:2px}
+.ready{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800}
+.ready.yes{background:#e2f7e9;color:#0d6e34}
+.ready.wait{background:#fff3cd;color:#7a5b00}
+.ready.no{background:#eee;color:#777}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act{flex:1;min-width:104px;text-align:center;text-decoration:none;border:none;cursor:pointer;font-family:inherit;padding:12px 6px;border-radius:13px;font-size:15px;font-weight:800}
+.act.call{background:var(--green);color:#fff}
+.act.wa{background:#25d366;color:#fff}
+.act.share{background:#1877f2;color:#fff}
+.act.small{flex:none;min-width:0;padding:9px 14px;font-size:13.5px}
+.act.del{background:#ffe3e7;color:var(--dark)}
+.act.done{background:#e2f7e9;color:#0d6e34}
+.req-card{border-left:6px solid var(--red)}
+.req-card.done-card{opacity:.65;border-left-color:#999}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:15px}
+.menu-row{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow)}
+.menu-row .ic{width:48px;height:48px;flex:none;border-radius:16px;background:#ffe3e7;display:flex;align-items:center;justify-content:center;font-size:23px}
+.menu-row b{font-size:16.5px;display:block}
+.menu-row small{color:var(--muted);font-size:13px}
+.menu-row .arr{margin-left:auto;color:var(--red);font-size:20px;font-weight:800}
+.back-btn{background:none;border:none;color:var(--red);font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;padding:4px 0 12px}
+footer.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(200,16,46,.14);padding-bottom:env(safe-area-inset-bottom);z-index:50}
+footer.nav .in{max-width:760px;margin:0 auto;display:flex;align-items:flex-end}
+.fbtn{flex:1;background:none;border:none;font-family:inherit;cursor:pointer;padding:9px 2px 10px;text-align:center;color:#8a7578;font-size:12px;font-weight:700}
+.fbtn .fic{display:block;font-size:22px;line-height:1.15}
+.fbtn.active{color:var(--red)}
+.fbtn.centre{position:relative}
+.fbtn.centre .fic{width:60px;height:60px;margin:-30px auto 2px;border-radius:50%;background:linear-gradient(145deg,var(--red2),var(--dark));color:#fff;font-size:29px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 6px 16px rgba(200,16,46,.4)}
+.fbtn.centre{color:var(--red)}
+.dev-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #ffc9d1;display:block;margin:0 auto 10px;background:#ffe3e7}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:14px}
+ul.tips{margin:8px 0;padding-left:20px;line-height:1.75;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2b2b2b;color:#fff;padding:13px 20px;border-radius:99px;font-weight:700;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* ===== v2.1 modern mobile interface ===== */
+body{background:linear-gradient(180deg,#ffe9ec 0,#fff5f5 220px,#fff8f8 100%);padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+header.top{position:relative;overflow:hidden;border-radius:0 0 34px 34px;padding:calc(18px + env(safe-area-inset-top)) 0 26px}
+header.top:before,header.top:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+header.top:before{width:190px;height:190px;right:-70px;top:-90px}
+header.top:after{width:110px;height:110px;right:38px;bottom:-72px;background:rgba(255,255,255,.10)}
+header.top .row{position:relative;z-index:1}
+.logo{width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+h1{font-size:29px}
+.card{border:none;border-radius:24px;padding:18px;box-shadow:0 10px 28px rgba(143,10,32,.10)}
+.card h2{font-size:19px}
+.view.active{animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,#8f0a20,#c8102e 55%,#e63946);color:#fff;border-radius:26px;padding:20px 18px;margin:16px 0;box-shadow:0 14px 30px rgba(200,16,46,.32)}
+.hero h2{margin:0 0 4px;font-size:22px;color:#fff}
+.hero p{margin:0 0 14px;font-size:14.5px;opacity:.95}
+.hero-groups{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.hchip{border:none;background:#fff;color:var(--red);border-radius:16px;padding:13px 2px;font-size:19px;font-weight:800;font-family:inherit;cursor:pointer;min-height:52px;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.hchip:active{transform:scale(.96)}
+.gchip{border:none;background:#fff5f6;border-radius:18px;padding:11px 4px;min-height:62px}
+.gchip .bar{height:5px;border-radius:99px;background:#f6ccd2;margin:6px 8px 0;overflow:hidden}
+.gchip .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--dark));border-radius:99px}
+.gchip.sel .bar{background:rgba(255,255,255,.4)}.gchip.sel .bar i{background:#fff}
+.tiles{gap:6px}
+.tile{min-height:86px;border-radius:18px}
+.tile .ic{width:60px;height:60px;border-radius:21px;font-size:28px}
+.tile:nth-child(1) .ic{background:linear-gradient(145deg,#ffe3e7,#ffb3c0)}
+.tile:nth-child(2) .ic{background:linear-gradient(145deg,#ffd9d9,#ff9e9e)}
+.tile:nth-child(3) .ic{background:linear-gradient(145deg,#ffe8c9,#ffc98a)}
+.tile:nth-child(4) .ic{background:linear-gradient(145deg,#e3f0ff,#b3d4ff)}
+.tile:nth-child(5) .ic{background:linear-gradient(145deg,#e2f7e9,#a9e8c0)}
+.tile:nth-child(6) .ic{background:linear-gradient(145deg,#f0e6ff,#cfb8ff)}
+.tile:nth-child(7) .ic{background:linear-gradient(145deg,#fff3cd,#ffe08a)}
+.tile:nth-child(8) .ic{background:linear-gradient(145deg,#ffe3e7,#ffb3c0)}
+.tile:nth-child(9) .ic{background:linear-gradient(145deg,#e0f7f4,#9fe3da)}
+.tile:nth-child(10) .ic{background:linear-gradient(145deg,#eee,#d8d8d8)}
+.vol-banner{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:none;cursor:pointer;font-family:inherit;color:#fff;background:linear-gradient(135deg,#7a0a1e,#c8102e 60%,#f0762e);border-radius:24px;padding:18px;margin-bottom:16px;box-shadow:0 12px 26px rgba(200,16,46,.30)}
+.vol-banner .vic{width:56px;height:56px;flex:none;border-radius:19px;background:rgba(255,255,255,.20);display:flex;align-items:center;justify-content:center;font-size:29px}
+.vol-banner b{font-size:18.5px;display:block;line-height:1.35}
+.vol-banner small{font-size:13.5px;opacity:.95}
+.vol-banner .arr{margin-left:auto;font-size:24px;font-weight:800}
+.menu-row{border:none;border-radius:20px;padding:16px;min-height:76px}
+.menu-row .ic{width:52px;height:52px;border-radius:17px}
+input,select,textarea{border-radius:16px;min-height:54px;background:#fffafa}
+.big-btn{border-radius:18px;min-height:58px}
+.donor{border:none;border-radius:22px;padding:16px}
+.act{min-height:50px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.subhead{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:30;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.90);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:8px 12px 8px 8px;margin-bottom:14px;box-shadow:0 8px 22px rgba(143,10,32,.14)}
+.subhead .back-btn{background:var(--red);color:#fff;border-radius:13px;padding:11px 15px;font-size:16px;min-height:48px}
+.subhead b{font-size:17.5px;color:var(--dark)}
+footer.nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.90);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(243,217,220,.9);border-radius:27px;box-shadow:0 14px 34px rgba(143,10,32,.22);padding-bottom:0}
+footer.nav .in{padding:2px 4px}
+.fbtn{font-size:11.5px;padding:8px 1px 9px;min-height:56px}
+.fbtn .fic{font-size:22px}
+.fbtn.centre .fic{width:60px;height:60px;margin:-32px auto 2px;border:4px solid #fff}
+.coord-badge{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:#e3f0ff;color:#155a9e}
+.avatar{flex:none;width:58px;height:58px;border-radius:20px;background:linear-gradient(145deg,#155a9e,#2f8fe8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.work-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
+.work-chips label{margin:0}
+.work-chips input{display:none}
+.work-chips span{display:block;padding:13px 15px;border:2px solid var(--line);border-radius:99px;font-weight:700;cursor:pointer;background:#fff;font-size:14.5px;min-height:50px}
+.work-chips input:checked + span{border-color:var(--red);background:var(--red);color:#fff}
+.skel{height:92px;border-radius:22px;margin-bottom:11px;background:linear-gradient(100deg,#f7e3e6 40%,#fff0f2 50%,#f7e3e6 60%);background-size:200% 100%;animation:skel 1.2s infinite}
+@keyframes skel{from{background-position:180% 0}to{background-position:-20% 0}}
+.empty .eic{font-size:38px;display:block;margin-bottom:8px}
+@media(max-width:380px){.tile span{font-size:11.5px}.tile .ic{width:54px;height:54px}.hero h2{font-size:20px}h1{font-size:26px}}
+
+@media(min-width:700px){.tiles{gap:14px}.tile .ic{width:70px;height:70px;font-size:32px}}
+
+/* ===== v2.2: Developer card + fixed footer ===== */
+.dev-card{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#fff,#fff0f2);border:1px solid var(--line);border-radius:24px;padding:14px 16px;margin-bottom:16px;box-shadow:0 10px 28px rgba(143,10,32,.10)}
+.dev-ava{position:relative;width:68px;height:68px;flex:none;border-radius:50%;background:linear-gradient(145deg,var(--red2),var(--dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;overflow:hidden;border:3px solid #ffc9d1}
+.dev-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.dev-card .dev-name{font-size:17.5px;font-weight:800;color:var(--dark);line-height:1.3}
+.dev-card .dev-title{font-size:14px;font-weight:700;color:var(--red);margin-top:2px}
+.dev-card .dev-sub{font-size:13px;color:var(--muted);margin-top:2px}
+footer.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:999}
+body{padding-bottom:calc(138px + env(safe-area-inset-bottom))}
+main.wrap{padding-bottom:8px}
+.fbtn{font-size:11px;line-height:1.2;min-height:58px;padding:8px 1px 9px;overflow-wrap:break-word}
+.fbtn .fic{margin-bottom:1px}
+.toast{z-index:1000}
+@media(max-width:380px){.fbtn{font-size:10.5px}.dev-card .dev-name{font-size:16px}}
+
+/* ===== v2.3: photo picker + smart ID card ===== */
+.photo-pick{display:flex;align-items:center;gap:13px;background:#fff8f8;border:2px dashed #f0b7bf;border-radius:16px;padding:13px;margin-top:6px}
+.photo-pick img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #ffc9d1;display:none;flex:none}
+.photo-pick .pbtn{display:inline-flex;align-items:center;min-height:50px;padding:11px 17px;border-radius:13px;background:var(--red);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.photo-pick .pstat{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.45}
+.act.idcard{background:#8f0a20;color:#fff}
+.donor .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.thumb{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #ffc9d1;flex:none}
+.id-overlay{display:none;position:fixed;inset:0;background:rgba(43,5,12,.72);z-index:1100;overflow-y:auto;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+.id-overlay.open{display:block}
+.id-wrap{max-width:430px;margin:0 auto}
+.smart-id{background:linear-gradient(150deg,#8f0a20,#c8102e 55%,#e63946);color:#fff;border-radius:28px;padding:22px 20px;box-shadow:0 22px 50px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.smart-id:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.13);right:-90px;top:-110px}
+.smart-id .id-top{display:flex;align-items:center;gap:10px;position:relative}
+.smart-id .id-logo{font-size:30px}
+.smart-id .id-brand{font-size:23px;font-weight:800;line-height:1.1}
+.smart-id .id-sub{font-size:12.5px;opacity:.95}
+.smart-id .id-main{display:flex;gap:16px;margin-top:18px;position:relative;align-items:flex-start}
+.smart-id .id-photo{width:104px;height:104px;border-radius:24px;object-fit:cover;border:4px solid rgba(255,255,255,.85);flex:none;background:#fff}
+.smart-id .id-initial{width:104px;height:104px;border-radius:24px;border:4px solid rgba(255,255,255,.85);flex:none;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800}
+.smart-id .id-name{font-size:21px;font-weight:800;line-height:1.3}
+.smart-id .id-role{display:inline-block;background:rgba(255,255,255,.22);padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:800;margin-top:6px}
+.smart-id .id-group{font-size:34px;font-weight:800;line-height:1.15;margin-top:8px}
+.smart-id .id-rows{margin-top:16px;position:relative;font-size:15px;line-height:1.9}
+.smart-id .id-bottom{display:flex;gap:16px;align-items:center;margin-top:16px;background:rgba(255,255,255,.96);color:#2b2b2b;border-radius:20px;padding:14px;position:relative}
+.smart-id .id-qr{width:118px;height:118px;flex:none}
+.smart-id .id-qr svg{width:118px;height:118px;display:block}
+.smart-id .id-mid{font-size:15px;line-height:1.65}
+.smart-id .id-mid b{color:#8f0a20;font-size:17px;letter-spacing:.4px}
+.id-actions{display:flex;gap:10px;margin-top:14px}
+.id-actions button{flex:1;min-height:56px;border:none;border-radius:16px;font-family:inherit;font-size:16.5px;font-weight:800;cursor:pointer;padding:13px 6px}
+.id-actions .dl{background:#fff;color:#8f0a20}
+.id-actions .sh{background:#1877f2;color:#fff}
+.id-close{width:100%;min-height:54px;margin-top:10px;border:none;border-radius:16px;background:#2b2b2b;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35);font-family:inherit;font-size:16.5px;font-weight:800;cursor:pointer}
+.id-warn{background:#fff3cd;color:#7a5b00;border-radius:18px;padding:18px;font-weight:700;font-size:16px;text-align:center;line-height:1.7}
+@media(max-width:380px){.smart-id .id-photo,.smart-id .id-initial{width:88px;height:88px}.smart-id .id-name{font-size:19px}.smart-id .id-qr,.smart-id .id-qr svg{width:102px;height:102px}}
+
+/* ===== v2.4: unique design + joruri button + match + poster + dark mode + joruri number ===== */
+body{background:
+  radial-gradient(560px 300px at 110% -60px,rgba(230,57,70,.20),transparent 65%),
+  radial-gradient(480px 280px at -20% 240px,rgba(240,118,46,.13),transparent 65%),
+  linear-gradient(180deg,#ffe9ec 0,#fff5f5 240px,#fff8f8 100%)}
+.logo{border-radius:50% 50% 50% 50%/62% 62% 38% 38%}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7a0a1e,#c8102e 52%,#e63946 82%,#f0762e)}
+.hero:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.12);right:-100px;top:-130px}
+.hero>*{position:relative;z-index:1}
+.ecg{display:block;width:100%;height:26px;margin:2px 0 10px;opacity:.9}
+.ecg path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:340;stroke-dashoffset:340;animation:ecgRun 2.8s linear infinite}
+@keyframes ecgRun{0%{stroke-dashoffset:340}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-340}}
+.hchip{border-radius:50% 50% 50% 50%/58% 58% 42% 42%;padding:16px 2px 12px}
+.theme-btn{flex:none;width:50px;height:50px;border:none;border-radius:50%;background:rgba(255,255,255,.20);color:#fff;font-size:23px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.theme-btn:active{transform:scale(.94)}
+.emergency-btn{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:none;cursor:pointer;font-family:inherit;background:#fff;color:#8f0a20;border-radius:20px;padding:16px;margin-top:15px;min-height:72px;box-shadow:0 10px 24px rgba(0,0,0,.22);animation:emPulse 1.8s ease-out infinite}
+.emergency-btn .eic2{width:52px;height:52px;flex:none;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(145deg,#e63946,#8f0a20);color:#fff;display:flex;align-items:center;justify-content:center;font-size:27px}
+.emergency-btn b{font-size:19px;display:block;line-height:1.3}
+.emergency-btn small{font-size:13.5px;color:#a33;font-weight:700}
+.emergency-btn .arr{margin-left:auto;font-size:26px;font-weight:800}
+@keyframes emPulse{0%{box-shadow:0 10px 24px rgba(0,0,0,.22),0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 10px 24px rgba(0,0,0,.22),0 0 0 15px rgba(255,255,255,0)}100%{box-shadow:0 10px 24px rgba(0,0,0,.22),0 0 0 0 rgba(255,255,255,0)}}
+.tile:nth-child(11) .ic{background:linear-gradient(145deg,#ffe3e3,#ffb0b0)}
+.tile:nth-child(12) .ic{background:linear-gradient(145deg,#e6e6f5,#b9b9e0)}
+.call999{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#8f0a20,#c8102e 60%,#e63946);border-radius:24px;padding:19px;margin-bottom:16px;box-shadow:0 12px 26px rgba(200,16,46,.32);min-height:84px}
+.call999 .num{font-size:40px;font-weight:800;line-height:1}
+.call999 b{font-size:17.5px;display:block;line-height:1.35}
+.call999 small{font-size:13.5px;opacity:.95}
+.call999 .ph{margin-left:auto;width:56px;height:56px;flex:none;border-radius:50%;background:#fff;color:#c8102e;display:flex;align-items:center;justify-content:center;font-size:27px}
+.num-card{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:11px;box-shadow:var(--shadow)}
+.num-card .nic{width:54px;height:54px;flex:none;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:linear-gradient(145deg,#ffe3e7,#ffc9d1);display:flex;align-items:center;justify-content:center;font-size:25px}
+.num-card .ninfo{flex:1;min-width:0}
+.num-card .nname{font-size:16.5px;font-weight:800;line-height:1.35}
+.num-card .ndesc{color:var(--muted);font-size:13.5px;line-height:1.45}
+.num-card .ncat{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:99px;background:#ffe9ec;color:#8f0a20;font-size:12px;font-weight:800}
+.num-call{flex:none;text-decoration:none;background:linear-gradient(145deg,#128a43,#1fbf5f);color:#fff;border-radius:16px;padding:12px 13px;text-align:center;font-weight:800;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.num-call .nnum{font-size:17px;line-height:1.2}
+.num-call small{font-size:11.5px;opacity:.95}
+.cat-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.cat-chips button{flex:none;border:2px solid var(--line);background:#fff;color:var(--text);border-radius:99px;padding:11px 17px;font-family:inherit;font-weight:800;font-size:14.5px;cursor:pointer;min-height:48px}
+.cat-chips button.sel{background:var(--red);border-color:var(--red);color:#fff}
+.act.match{background:#7a0a1e;color:#fff}
+.act.poster{background:#f0762e;color:#fff}
+.match-head{background:linear-gradient(135deg,#7a0a1e,#c8102e 60%,#f0762e);color:#fff;border-radius:24px;padding:18px;margin-bottom:16px;box-shadow:0 12px 26px rgba(200,16,46,.30)}
+.match-head h2{margin:0 0 5px;font-size:20px;color:#fff}
+.match-head p{margin:0;font-size:14.5px;opacity:.96;line-height:1.6}
+.match-tag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:#e2f7e9;color:#0d6e34}
+.match-tag.far{background:#fff3cd;color:#7a5b00}
+.poster-overlay{display:none;position:fixed;inset:0;background:rgba(43,5,12,.78);z-index:1150;overflow-y:auto;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
+.poster-overlay.open{display:block}
+.poster-wrap{max-width:440px;margin:0 auto}
+.poster-wrap img{width:100%;border-radius:22px;box-shadow:0 22px 50px rgba(0,0,0,.45);display:block}
+@media(prefers-reduced-motion:reduce){.ecg path,.emergency-btn,.skel,.view.active,.dot.pulse{animation:none!important}}
+
+/* ===== v2.4 dark mode ===== */
+html[data-theme="dark"]{--bg:#170a0e;--card:#261219;--text:#f7e8eb;--muted:#c4a3ab;--line:#46222c;--shadow:0 10px 28px rgba(0,0,0,.45)}
+html[data-theme="dark"] body{background:
+  radial-gradient(560px 300px at 110% -60px,rgba(230,57,70,.22),transparent 65%),
+  radial-gradient(480px 280px at -20% 240px,rgba(240,118,46,.12),transparent 65%),
+  linear-gradient(180deg,#2a0d14 0,#170a0e 260px,#1d0c11 100%);color:var(--text)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .donor,html[data-theme="dark"] .menu-row,html[data-theme="dark"] .num-card{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .card h2,html[data-theme="dark"] .subhead b,html[data-theme="dark"] .dev-card .dev-name{color:#ffb3c0}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1d0c11;color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .gchip{background:#33161f;color:var(--text)}
+html[data-theme="dark"] .gchip span{color:var(--muted)}
+html[data-theme="dark"] .gchip .bar{background:#4d2430}
+html[data-theme="dark"] .switch-row,html[data-theme="dark"] .photo-pick{background:#33161f;border-color:var(--line)}
+html[data-theme="dark"] .radio-row span,html[data-theme="dark"] .work-chips span{background:#1d0c11;color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .radio-row input:checked + span{background:#4d1220;color:#ffb3c0}
+html[data-theme="dark"] footer.nav{background:rgba(38,18,25,.92);border-color:rgba(70,34,44,.9)}
+html[data-theme="dark"] .fbtn{color:#c4a3ab}
+html[data-theme="dark"] .fbtn.active,html[data-theme="dark"] .fbtn.centre{color:#ff8fa3}
+html[data-theme="dark"] .fbtn.centre .fic{border-color:#261219}
+html[data-theme="dark"] .subhead{background:rgba(38,18,25,.92)}
+html[data-theme="dark"] .dev-card{background:linear-gradient(135deg,#2c141d,#3a1622);border-color:var(--line)}
+html[data-theme="dark"] .tile span{color:var(--text)}
+html[data-theme="dark"] .menu-row small,html[data-theme="dark"] .muted,html[data-theme="dark"] .hint{color:var(--muted)}
+html[data-theme="dark"] .menu-row .ic{background:#4d1220}
+html[data-theme="dark"] .big-btn.ghost{background:transparent;color:#ff8fa3;border-color:#e63946}
+html[data-theme="dark"] .demo-banner{background:#3d2f05;color:#ffe08a;border-color:#6b5510}
+html[data-theme="dark"] .err{background:#4d1220;color:#ffb3c0}
+html[data-theme="dark"] .ok{background:#0d3520;color:#7fe6a8}
+html[data-theme="dark"] .ready.yes,html[data-theme="dark"] .match-tag{background:#0d3520;color:#7fe6a8}
+html[data-theme="dark"] .ready.wait,html[data-theme="dark"] .match-tag.far{background:#3d2f05;color:#ffe08a}
+html[data-theme="dark"] .ready.no{background:#3a3a3a;color:#bbb}
+html[data-theme="dark"] .coord-badge{background:#12314d;color:#9fd0ff}
+html[data-theme="dark"] .num-card .nic{background:linear-gradient(145deg,#4d1220,#6b1a2c)}
+html[data-theme="dark"] .num-card .ncat{background:#4d1220;color:#ffb3c0}
+html[data-theme="dark"] .cat-chips button{background:#261219;color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .cat-chips button.sel{background:var(--red);color:#fff}
+html[data-theme="dark"] .act.del{background:#4d1220;color:#ffb3c0}
+html[data-theme="dark"] .act.done{background:#0d3520;color:#7fe6a8}
+html[data-theme="dark"] .skel{background:linear-gradient(100deg,#33161f 40%,#46222c 50%,#33161f 60%);background-size:200% 100%}
+html[data-theme="dark"] .total-lab{color:var(--muted)}
+
+</style>
 </head>
 <body>
+<header class="top"><div class="wrap"><div class="row">
+  <div class="logo">🩸</div>
+  <div><h1>blood.lagbe</h1><p class="tag">রক্তদানে এগিয়ে আসুন, জীবন বাঁচান</p></div>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="ডার্ক মোড">🌙</button>
+  <div class="sync"><div class="dot pulse" id="syncDot"></div><span id="syncTxt">লোড হচ্ছে</span></div>
+</div></div></header>
 
-  <div id="landingPage">
-    <div class="landing-card">
-      <div style="margin-bottom: 18px;">
-        <img src="https://raw.githubusercontent.com/jesmulhasan69-ai/blood-donation-app/main/1000189430.jpg" alt="Developer Photo" class="dev-img">
-        <h3 style="margin: 10px 0 2px 0; color: #b70000; font-size: 18px; font-weight: 800;">MOHAMMED JESMUL HASAN</h3>
-        <p style="margin: 0; color: #666; font-size: 13px; font-weight: 600;">Developer & Founder</p>
-      </div>
+<main class="wrap">
+<div class="demo-banner" id="demoBanner">⚠️ ডেমো মোড — এটা ডিজাইন দেখার জন্য। Firebase setup শেষ হলে আসল ডোনার ডাটা আসবে।</div>
 
-      <div style="font-size: 32px; color: #b70000; margin-bottom: 5px;">🩸</div>
-      <h2 style="color: #b70000; margin: 0 0 10px 0; font-size: 22px; font-weight: 800;">blood.lagbe</h2>
-      
-      <p style="color: #555; font-size: 14px; line-height: 1.5; margin-bottom: 20px;">
-        জরুরি রক্তদাতা খুঁজুন অথবা একজন জীবনদাতা হিসেবে আমাদের সাথে যুক্ত হন। আপনার সামান্য রক্তদান বাঁচাতে পারে একটি অমূল্য প্রাণ।
-      </p>
-
-      <button class="enter-btn" onclick="enterApp()">
-        অ্যাপে প্রবেশ করুন
-      </button>
+<section class="view active" id="view-home">
+  <div class="hero">
+    <h2>🩸 কোন গ্রুপের রক্ত লাগবে?</h2>
+    <p>সারা বাংলাদেশের রক্তদাতা এক জায়গায়। গ্রুপে ট্যাপ করলেই ওই গ্রুপের ডোনার দেখাবে — কল করুন, জীবন বাঁচান।</p>
+    <svg class="ecg" viewBox="0 0 340 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H70 l8-9 10 18 8-14 6 5 H150 l8-9 10 18 8-14 6 5 H230 l8-9 10 18 8-14 6 5 H340"/></svg>
+    <div class="hero-groups" id="heroGroups"></div>
+    <button class="emergency-btn" onclick="go('emergency')">
+      <span class="eic2">🚨</span>
+      <span><b>জরুরি রক্ত লাগবে?</b><small>এখনই ট্যাপ করুন — অনুরোধ, কো-অর্ডিনেটর, 999</small></span>
+      <span class="arr">›</span>
+    </button>
+  </div>
+  <div class="dev-card">
+    <div class="dev-ava">MJ<img src="https://raw.githubusercontent.com/jesmulhasan69-ai/blood-donation-app/main/1000189430.jpg" alt="MOHAMMED JESMUL HASAN" loading="lazy" onerror="this.style.display='none'"></div>
+    <div>
+      <div class="dev-name">MOHAMMED JESMUL HASAN</div>
+      <div class="dev-title">Developer &amp; Founder</div>
+      <div class="dev-sub">blood.lagbe</div>
     </div>
   </div>
+  <div class="card">
+    <h2>📊 ডোনার ড্যাশবোর্ড</h2>
+    <div class="total-num" id="totalDonors">—</div>
+    <div class="total-lab">মোট নিবন্ধিত ডোনার (গ্রুপে ট্যাপ করলে ওই গ্রুপের ডোনার দেখাবে)</div>
+    <div class="groups" id="groupCounts"></div>
+  </div>
+  <div class="card">
+    <h2>সব অপশন</h2>
+    <div class="tiles">
+      <button class="tile" onclick="go('search')"><span class="ic">🔍</span><span>রক্তদাতা খুঁজুন</span></button>
+      <button class="tile" onclick="go('register')"><span class="ic">🩸</span><span>ডোনার হোন</span></button>
+      <button class="tile" onclick="go('requests')"><span class="ic">🚨</span><span>জরুরি অনুরোধ</span></button>
+      <button class="tile" onclick="go('coordinator')"><span class="ic">🧑‍🤝‍🧑</span><span>উপজেলা কো-অর্ডিনেটর</span></button>
+      <button class="tile" onclick="go('volunteer')"><span class="ic">🙋</span><span>কাজ করতে আগ্রহী</span></button>
+      <button class="tile" onclick="go('myupdate')"><span class="ic">🔄</span><span>আমার তথ্য</span></button>
+      <button class="tile" onclick="go('info')"><span class="ic">❤️</span><span>উপকারিতা</span></button>
+      <button class="tile" onclick="shareApp()"><span class="ic">📤</span><span>Share করুন</span></button>
+      <button class="tile" onclick="go('feedback')"><span class="ic">📢</span><span>অভিযোগ/পরামর্শ</span></button>
+      <button class="tile" onclick="go('numbers')"><span class="ic">☎️</span><span>জরুরি নম্বর</span></button>
+      <button class="tile" onclick="toggleTheme()"><span class="ic" id="themeTileIc">🌙</span><span>ডার্ক মোড</span></button>
+      <button class="tile" onclick="go('more')"><span class="ic">☰</span><span>আরও অপশন</span></button>
+    </div>
+  </div>
+  <button class="vol-banner" onclick="go('volunteer')">
+    <span class="vic">🙋</span>
+    <span><b>কাজ করতে আগ্রহী</b><small>আমি আমার এলাকায় কাজ করতে চাই — ডোনার খুঁজে দেওয়া, অনুরোধ শেয়ার, ক্যাম্পে সাহায্য — যোগ দিন</small></span>
+    <span class="arr">›</span>
+  </button>
+  <div class="card">
+    <h2>🚨 সর্বশেষ জরুরি অনুরোধ</h2>
+    <div id="homeRequests"></div>
+    <button class="big-btn ghost" onclick="go('requests')">সব অনুরোধ দেখুন</button>
+  </div>
+</section>
 
-  <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBQ3_NwaJutvep8GcUgdZ0FA3eI7pDVjBXVYuIvpxMPHsdl4G4spw3O1jfqnGi1eCt/exec";
+<section class="view" id="view-search">
+  <div class="card">
+    <h2>🔍 রক্তদাতা খুঁজুন</h2>
+    <label>রক্তের গ্রুপ (ট্যাপ করুন)</label>
+    <div class="groups" id="searchGroups" style="margin-top:0"></div>
+    <label>জেলা</label>
+    <select id="sDistrict" onchange="renderSearch()"></select>
+    <label>উপজেলা / এলাকা</label>
+    <input id="sUpazila" placeholder="যেমন: হাটহাজারী" oninput="renderSearch()">
+    <div class="switch-row"><div class="lab">🟢 শুধু প্রস্তুত ডোনার দেখান</div>
+      <label class="switch"><input type="checkbox" id="sReady" onchange="renderSearch()"><span class="slider"></span></label></div>
+  </div>
+  <div id="searchResults"></div>
+</section>
 
-    function enterApp() {
-      if (APPS_SCRIPT_URL) {
-        window.location.href = APPS_SCRIPT_URL;
+<section class="view" id="view-register">
+  <div class="card">
+    <h2>🩸 ডোনার হোন — নতুন নিবন্ধন</h2>
+    <div class="err" id="regErr"></div><div class="ok" id="regOk"></div>
+    <label>পুরো নাম <span class="req">*</span></label>
+    <input id="rName" placeholder="ডোনারের পুরো নাম" autocomplete="name">
+    <label>মোবাইল নম্বর <span class="req">*</span></label>
+    <input id="rMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
+    <label>রক্তের গ্রুপ <span class="req">*</span></label>
+    <select id="rGroup"></select>
+    <label>লিঙ্গ</label>
+    <div class="radio-row">
+      <label><input type="radio" name="rGender" value="পুরুষ"><span>পুরুষ</span></label>
+      <label><input type="radio" name="rGender" value="মহিলা"><span>মহিলা</span></label>
+      <label><input type="radio" name="rGender" value="অন্যান্য"><span>অন্যান্য</span></label>
+    </div>
+    <label>জেলা <span class="req">*</span></label>
+    <select id="rDistrict"></select>
+    <label>উপজেলা <span class="req">*</span></label>
+    <input id="rUpazila" placeholder="আপনার উপজেলা">
+    <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
+    <input id="rArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <label>শেষ রক্তদানের তারিখ</label>
+    <input id="rLast" type="date">
+    <div class="switch-row"><div class="lab">আমি কখনো রক্ত দিইনি</div>
+      <label class="switch"><input type="checkbox" id="rNever" onchange="document.getElementById('rLast').disabled=this.checked"><span class="slider"></span></label></div>
+    <div class="switch-row"><div class="lab">🟢 আমি এখন রক্ত দিতে প্রস্তুত আছি</div>
+      <label class="switch"><input type="checkbox" id="rAvail" checked><span class="slider"></span></label></div>
+    <label>ছবি (ইচ্ছা হলে) — Smart ID কার্ডের জন্য</label>
+    <div class="photo-pick">
+      <img id="rPhotoPreview" alt="ছবি">
+      <div>
+        <label class="pbtn" for="rPhoto">📷 ছবি যোগ করুন</label>
+        <input type="file" id="rPhoto" accept="image/*" style="display:none" onchange="handlePhoto(this,'r')">
+        <div class="pstat" id="rPhotoStatus">ক্যামেরা বা গ্যালারি থেকে ছবি বাছুন। কোনো লিংক লাগবে না — ছবি নিজে নিজে সেভ হবে।</div>
+      </div>
+    </div>
+    <p class="hint">নিবন্ধন করলে আপনার নাম, রক্তের গ্রুপ, জেলা-উপজেলা ও মোবাইল নম্বর রক্ত খোঁজার তালিকায় সবাই দেখতে পাবে, যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ID কার্ডে দেখাবে এবং লিংক যার কাছে আছে সে ছবিটা দেখতে পাবে।</p>
+    <button class="big-btn" id="regBtn" onclick="registerDonor()">💾 নিবন্ধন করুন</button>
+  </div>
+</section>
+
+<section class="view" id="view-requests">
+  <button class="big-btn" onclick="toggleReqForm()">🚨 জরুরি রক্তের অনুরোধ করুন</button>
+  <div class="card" id="reqFormCard" style="display:none">
+    <h2>🚨 রক্তের অনুরোধ পোস্ট করুন</h2>
+    <div class="err" id="reqErr"></div><div class="ok" id="reqOk"></div>
+    <label>রোগীর নাম (ইচ্ছা হলে)</label>
+    <input id="qPatient" placeholder="রোগীর নাম">
+    <label>রক্তের গ্রুপ <span class="req">*</span></label>
+    <select id="qGroup"></select>
+    <label>কয় ব্যাগ লাগবে <span class="req">*</span></label>
+    <input id="qBags" type="number" min="1" max="20" placeholder="যেমন: 2" inputmode="numeric">
+    <label>হাসপাতালের নাম <span class="req">*</span></label>
+    <input id="qHospital" placeholder="হাসপাতাল / ক্লিনিকের নাম">
+    <label>জেলা <span class="req">*</span></label>
+    <select id="qDistrict"></select>
+    <label>উপজেলা / এলাকা</label>
+    <input id="qUpazila" placeholder="উপজেলা / এলাকা">
+    <label>কবে লাগবে <span class="req">*</span></label>
+    <input id="qDate" type="date">
+    <label>যোগাযোগের নাম <span class="req">*</span></label>
+    <input id="qContactName" placeholder="যার সাথে যোগাযোগ করবে">
+    <label>যোগাযোগের মোবাইল <span class="req">*</span></label>
+    <input id="qContactMobile" placeholder="01XXXXXXXXX" inputmode="tel">
+    <label>বিস্তারিত (ইচ্ছা হলে)</label>
+    <textarea id="qNote" placeholder="রোগীর অবস্থা, সময় ইত্যাদি"></textarea>
+    <button class="big-btn" id="reqBtn" onclick="postRequest()">📨 অনুরোধ পোস্ট করুন</button>
+  </div>
+  <div id="requestList"></div>
+</section>
+
+<section class="view" id="view-more">
+  <button class="menu-row" onclick="go('coordinator')"><span class="ic">🧑‍🤝‍🧑</span><span><b>উপজেলা কো-অর্ডিনেটর</b><small>আপনার উপজেলার কো-অর্ডিনেটর খুঁজুন / হতে চাইলে আবেদন করুন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('volunteer')"><span class="ic">🙋</span><span><b>কাজ করতে আগ্রহী</b><small>আমি আমার এলাকায় কাজ করতে চাই — স্বেচ্ছাসেবী হিসেবে যোগ দিন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('numbers')"><span class="ic">☎️</span><span><b>জরুরি নম্বর — সারা বাংলাদেশ</b><small>999, অ্যাম্বুলেন্স, ফায়ার সার্ভিস, হাসপাতাল — ট্যাপ করলেই কল</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="toggleTheme()"><span class="ic" id="themeMenuIc">🌙</span><span><b id="themeMenuLab">ডার্ক মোড চালু করুন</b><small>রাতে চোখে আরাম, এক ট্যাপে বদলান</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('myupdate')"><span class="ic">🔄</span><span><b>আমার তথ্য আপডেট</b><small>মোবাইল নম্বর দিয়ে নিজের তথ্য ঠিক করুন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('info')"><span class="ic">❤️</span><span><b>রক্তদানের উপকারিতা ও যোগ্যতা</b><small>কারা রক্ত দিতে পারবেন, কতদিন পরপর</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('feedback')"><span class="ic">📢</span><span><b>অভিযোগ ও পরামর্শ</b><small>আমাদের জানান</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="shareApp()"><span class="ic">📤</span><span><b>অ্যাপ Share করুন</b><small>Facebook / WhatsApp-এ পাঠান</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="installApp()"><span class="ic">📱</span><span><b>ফোনে অ্যাপ Install করুন</b><small>হোম স্ক্রিনে অ্যাপের মতো রাখুন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('about')"><span class="ic">ℹ️</span><span><b>আমাদের সম্পর্কে</b><small>blood.lagbe ও ডেভেলপার</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('admin')"><span class="ic">🛡️</span><span><b>Admin Login</b><small>শুধু অ্যাডমিনের জন্য</small></span><span class="arr">›</span></button>
+</section>
+
+
+<section class="view" id="view-coordinator">
+  <div class="subhead"><button class="back-btn" onclick="go('home')">⬅ পিছনে</button><b>🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর</b></div>
+  <div class="card">
+    <h2>আপনার উপজেলার কো-অর্ডিনেটর খুঁজুন</h2>
+    <p class="muted" style="margin-top:0">জরুরি রক্তের প্রয়োজনে এলাকার কো-অর্ডিনেটর ডোনার খুঁজতে সাহায্য করবেন।</p>
+    <label>জেলা</label>
+    <select id="cDistrict" onchange="renderCoordinators()"></select>
+    <label>উপজেলা / এলাকা</label>
+    <input id="cUpazila" placeholder="যেমন: হাটহাজারী" oninput="renderCoordinators()">
+  </div>
+  <div id="coordinatorList"></div>
+  <button class="big-btn" onclick="toggleCoordForm()">🧑‍🤝‍🧑 কো-অর্ডিনেটর হতে চাই</button>
+  <div class="card" id="coordFormCard" style="display:none">
+    <h2>কো-অর্ডিনেটর হওয়ার আবেদন</h2>
+    <div class="err" id="caErr"></div><div class="ok" id="caOk"></div>
+    <label>পুরো নাম <span class="req">*</span></label>
+    <input id="caName" placeholder="আপনার পুরো নাম" autocomplete="name">
+    <label>মোবাইল নম্বর <span class="req">*</span></label>
+    <input id="caMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
+    <label>জেলা <span class="req">*</span></label>
+    <select id="caDistrict"></select>
+    <label>উপজেলা <span class="req">*</span></label>
+    <input id="caUpazila" placeholder="যে উপজেলার দায়িত্ব নিতে চান">
+    <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
+    <input id="caArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <label>অভিজ্ঞতা / কেন হতে চান (ইচ্ছা হলে)</label>
+    <textarea id="caNote" maxlength="500" placeholder="আগে রক্তদান বা সামাজিক কাজের অভিজ্ঞতা থাকলে লিখুন"></textarea>
+    <label>ছবি (ইচ্ছা হলে) — Smart ID কার্ডের জন্য</label>
+    <div class="photo-pick">
+      <img id="caPhotoPreview" alt="ছবি">
+      <div>
+        <label class="pbtn" for="caPhoto">📷 ছবি যোগ করুন</label>
+        <input type="file" id="caPhoto" accept="image/*" style="display:none" onchange="handlePhoto(this,'ca')">
+        <div class="pstat" id="caPhotoStatus">ক্যামেরা বা গ্যালারি থেকে ছবি বাছুন। কোনো লিংক লাগবে না — ছবি নিজে নিজে সেভ হবে।</div>
+      </div>
+    </div>
+    <p class="hint">অ্যাডমিন অনুমোদন করলে আপনার নাম, উপজেলা ও মোবাইল নম্বর কো-অর্ডিনেটর তালিকায় সবাই দেখতে পাবে, যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ID কার্ডে দেখাবে এবং লিংক যার কাছে আছে সে ছবিটা দেখতে পাবে।</p>
+    <button class="big-btn" id="caBtn" onclick="applyCoordinator()">📨 আবেদন পাঠান</button>
+  </div>
+</section>
+
+<section class="view" id="view-volunteer">
+  <div class="subhead"><button class="back-btn" onclick="go('home')">⬅ পিছনে</button><b>🙋 কাজ করতে আগ্রহী</b></div>
+  <div class="card">
+    <h2>❤️ আপনার এলাকায় আপনিই ভরসা</h2>
+    <ul class="tips">
+      <li>জরুরি সময়ে পরিচিতদের মধ্যে <b>রক্তদাতা খুঁজে দেওয়া</b></li>
+      <li>রক্তের অনুরোধ <b>Facebook / WhatsApp-এ শেয়ার</b> করে ছড়িয়ে দেওয়া</li>
+      <li>এলাকায় <b>রক্তদান ক্যাম্প</b> হলে সাহায্য করা</li>
+      <li>উপজেলা কো-অর্ডিনেটরকে <b>সাহায্য করা</b></li>
+    </ul>
+    <p class="muted">অল্প সময় দিলেও একটি জীবন বাঁচতে পারে। নিচের ফর্মটি পূরণ করুন, আমরা যোগাযোগ করব। আপনার মোবাইল নম্বর প্রকাশ্যে দেখানো হবে না — শুধু অ্যাডমিন দেখবেন।</p>
+  </div>
+  <div class="card">
+    <h2>🙋 স্বেচ্ছাসেবী ফর্ম</h2>
+    <div class="err" id="vErr"></div><div class="ok" id="vOk"></div>
+    <label>পুরো নাম <span class="req">*</span></label>
+    <input id="vName" placeholder="আপনার পুরো নাম" autocomplete="name">
+    <label>মোবাইল নম্বর <span class="req">*</span></label>
+    <input id="vMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
+    <label>জেলা <span class="req">*</span></label>
+    <select id="vDistrict"></select>
+    <label>উপজেলা <span class="req">*</span></label>
+    <input id="vUpazila" placeholder="আপনার উপজেলা">
+    <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
+    <input id="vArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <label>কি কাজ করতে চান <span class="req">*</span></label>
+    <div class="work-chips" id="vWorks">
+      <label><input type="checkbox" value="রক্তদাতা খুঁজে দেওয়া"><span>🩸 রক্তদাতা খুঁজে দেওয়া</span></label>
+      <label><input type="checkbox" value="জরুরি অনুরোধ শেয়ার করা"><span>📤 জরুরি অনুরোধ শেয়ার করা</span></label>
+      <label><input type="checkbox" value="রক্তদান ক্যাম্পে সাহায্য"><span>⛺ রক্তদান ক্যাম্পে সাহায্য</span></label>
+      <label><input type="checkbox" value="কো-অর্ডিনেটরকে সাহায্য"><span>🧑‍🤝‍🧑 কো-অর্ডিনেটরকে সাহায্য</span></label>
+    </div>
+    <label>কখন সময় দিতে পারবেন</label>
+    <input id="vTime" maxlength="120" placeholder="যেমন: সন্ধ্যার পর / শুক্রবার / যেকোনো সময়">
+    <label>আর কিছু বলতে চাইলে (ইচ্ছা হলে)</label>
+    <textarea id="vNote" maxlength="500" placeholder="আপনার কথা লিখুন"></textarea>
+    <button class="big-btn green" id="vBtn" onclick="submitVolunteer()">✅ যোগ দিতে চাই</button>
+  </div>
+</section>
+
+
+<section class="view" id="view-emergency">
+  <div class="subhead"><button class="back-btn" onclick="go('home')">⬅ পিছনে</button><b>🚨 জরুরি রক্ত লাগবে?</b></div>
+  <button class="big-btn" style="min-height:68px;font-size:19px" onclick="openReqForm()">🚨 জরুরি রক্তের অনুরোধ করুন</button>
+  <a class="call999" href="tel:999">
+    <span class="num">999</span>
+    <span><b>জাতীয় জরুরি সেবা — এখনই কল করুন</b><small>পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স • ২৪ ঘণ্টা ফ্রি</small></span>
+    <span class="ph">📞</span>
+  </a>
+  <div class="card">
+    <h2>🧑‍🤝‍🧑 এলাকার কো-অর্ডিনেটরকে কল করুন</h2>
+    <p class="muted" style="margin-top:0">জেলা বাছলে ওই জেলার কো-অর্ডিনেটর দেখাবে। না বাছলে সারা বাংলাদেশের সবাই দেখাবে।</p>
+    <label>জেলা</label>
+    <select id="eCoordDistrict" onchange="renderEmergencyCoords()"></select>
+  </div>
+  <div id="emergencyCoordList"></div>
+  <button class="big-btn ghost" onclick="go('numbers')">☎️ সারা বাংলাদেশের জরুরি নম্বর দেখুন</button>
+</section>
+
+<section class="view" id="view-match">
+  <div class="subhead"><button class="back-btn" onclick="go('requests')">⬅ পিছনে</button><b>🎯 মিলে যাওয়া ডোনার</b></div>
+  <div id="matchBox"></div>
+</section>
+
+<section class="view" id="view-numbers">
+  <div class="subhead"><button class="back-btn" onclick="go('home')">⬅ পিছনে</button><b>☎️ জরুরি নম্বর — সারা বাংলাদেশ</b></div>
+  <a class="call999" href="tel:999">
+    <span class="num">999</span>
+    <span><b>অ্যাম্বুলেন্স লাগলে 999-এ কল করুন</b><small>পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স • ২৪ ঘণ্টা ফ্রি</small></span>
+    <span class="ph">📞</span>
+  </a>
+  <div class="card">
+    <h2>🔍 নম্বর খুঁজুন</h2>
+    <input id="numSearch" placeholder="নাম বা নম্বর লিখুন — যেমন: ফায়ার, 109" oninput="renderEmergencyNumbers()">
+    <label>জেলা (এলাকার হাসপাতাল/অ্যাম্বুলেন্সের জন্য)</label>
+    <select id="enDistrict" onchange="renderEmergencyNumbers()"></select>
+  </div>
+  <div class="cat-chips" id="numCats"></div>
+  <div id="nationalNumbers"></div>
+  <div class="card" style="margin-top:6px">
+    <h2>🏥 এলাকার হাসপাতাল / অ্যাম্বুলেন্স</h2>
+    <p class="muted" style="margin-top:0">অ্যাডমিন এলাকার হাসপাতাল ও অ্যাম্বুলেন্সের নম্বর যোগ করলে এখানে দেখাবে।</p>
+    <div id="localNumbers"></div>
+  </div>
+</section>
+
+<section class="view" id="view-myupdate">
+  <button class="back-btn" onclick="go('more')">⬅ পিছনে</button>
+  <div class="card">
+    <h2>🔄 আমার তথ্য আপডেট</h2>
+    <label>নিবন্ধনের মোবাইল নম্বর</label>
+    <input id="mMobile" placeholder="01XXXXXXXXX" inputmode="tel">
+    <button class="big-btn" onclick="findMyDonor()">🔎 খুঁজুন</button>
+    <div class="err" id="mErr"></div><div class="ok" id="mOk"></div>
+    <div id="mForm" style="display:none">
+      <label>পুরো নাম</label><input id="mName">
+      <label>রক্তের গ্রুপ</label><select id="mGroup"></select>
+      <label>জেলা</label><select id="mDistrict"></select>
+      <label>উপজেলা</label><input id="mUpazila">
+      <label>এলাকা</label><input id="mArea">
+      <label>শেষ রক্তদানের তারিখ</label><input id="mLast" type="date">
+      <div class="switch-row"><div class="lab">🟢 আমি এখন রক্ত দিতে প্রস্তুত আছি</div>
+        <label class="switch"><input type="checkbox" id="mAvail"><span class="slider"></span></label></div>
+    <label>নতুন ছবি (ইচ্ছা হলে) — Smart ID কার্ডের জন্য</label>
+    <div class="photo-pick">
+      <img id="mPhotoPreview" alt="ছবি">
+      <div>
+        <label class="pbtn" for="mPhoto">📷 ছবি যোগ করুন</label>
+        <input type="file" id="mPhoto" accept="image/*" style="display:none" onchange="handlePhoto(this,'m')">
+        <div class="pstat" id="mPhotoStatus">ক্যামেরা বা গ্যালারি থেকে ছবি বাছুন। কোনো লিংক লাগবে না — ছবি নিজে নিজে সেভ হবে।</div>
+      </div>
+    </div>
+      <button class="big-btn green" onclick="saveMyDonor()">💾 আপডেট পাঠান</button>
+      <p class="hint">নিরাপত্তার জন্য আপডেট অ্যাডমিন যাচাই করে বসিয়ে দেবেন।</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-feedback">
+  <button class="back-btn" onclick="go('more')">⬅ পিছনে</button>
+  <div class="card">
+    <h2>📢 অভিযোগ ও পরামর্শ বক্স</h2>
+    <div class="err" id="fErr"></div><div class="ok" id="fOk"></div>
+    <label>আপনার নাম</label><input id="fName" placeholder="আপনার নাম">
+    <label>মোবাইল</label><input id="fMobile" placeholder="01XXXXXXXXX" inputmode="tel">
+    <label>ধরন</label>
+    <select id="fType"><option>💡 পরামর্শ</option><option>⚠️ অভিযোগ</option><option>📝 সংশোধন</option></select>
+    <label>বিস্তারিত লিখুন <span class="req">*</span></label>
+    <textarea id="fMsg" placeholder="বিস্তারিত লিখুন..."></textarea>
+    <button class="big-btn" onclick="sendFeedback()">📨 পাঠিয়ে দিন</button>
+  </div>
+</section>
+
+<section class="view" id="view-info">
+  <button class="back-btn" onclick="go('more')">⬅ পিছনে</button>
+  <div class="card">
+    <h2>❤️ নিয়মিত রক্তদানের উপকারিতা</h2>
+    <ul class="tips">
+      <li>হার্ট অ্যাটাক ও স্ট্রোকের ঝুঁকি কমায়, শরীর সতেজ রাখে।</li>
+      <li>নতুন রক্তকণিকা তৈরি হয়, শরীরে আয়রনের ভারসাম্য থাকে।</li>
+      <li>রক্তদানের আগে ফ্রি স্বাস্থ্য পরীক্ষা (রক্তচাপ, হিমোগ্লোবিন) হয়।</li>
+      <li>এক ব্যাগ রক্তে ৩ জন রোগীর জীবন বাঁচতে পারে।</li>
+    </ul>
+    <h2 style="margin-top:18px">✅ কারা রক্ত দিতে পারবেন</h2>
+    <ul class="tips">
+      <li>বয়স ১৮–৬০ বছর, ওজন কমপক্ষে ৪৫ কেজি।</li>
+      <li>শরীর সুস্থ থাকলে প্রতি ৩ মাস (৯০ দিন) পরপর রক্ত দেওয়া যায়।</li>
+      <li>জ্বর, সংক্রমণ বা বড় অসুখ থাকলে সুস্থ হয়ে তারপর দিন।</li>
+      <li>রক্ত দেওয়ার আগে পানি খান, খালি পেটে দেবেন না।</li>
+    </ul>
+  </div>
+</section>
+
+<section class="view" id="view-about">
+  <button class="back-btn" onclick="go('more')">⬅ পিছনে</button>
+  <div class="card center">
+    <img class="dev-photo" src="https://raw.githubusercontent.com/jesmulhasan69-ai/blood-donation-app/main/1000189430.jpg" alt="Developer Photo" loading="lazy" onerror="this.style.display='none'">
+    <h2 style="margin-bottom:2px">MOHAMMED JESMUL HASAN</h2>
+    <p class="muted" style="margin:0 0 12px">Developer &amp; Founder, blood.lagbe</p>
+    <p>জরুরি রক্তদাতা খুঁজুন অথবা একজন জীবনদাতা হিসেবে আমাদের সাথে যুক্ত হন। আপনার সামান্য রক্তদান বাঁচাতে পারে একটি অমূল্য প্রাণ।</p>
+    <button class="big-btn" onclick="shareApp()">📤 অ্যাপ Share করুন</button>
+  </div>
+</section>
+
+<section class="view" id="view-admin">
+  <button class="back-btn" onclick="go('more')">⬅ পিছনে</button>
+  <div class="card" id="adminLoginCard">
+    <h2>🛡️ Admin Login</h2>
+    <div class="err" id="aErr"></div>
+    <label>Admin Email</label>
+    <input id="aEmail" type="email" autocomplete="username" placeholder="admin email">
+    <label>Password</label>
+    <input id="aPass" type="password" autocomplete="current-password" placeholder="password">
+    <button class="big-btn" id="aBtn" onclick="adminLogin()">Login করুন</button>
+    <p class="hint" id="adminDemoHint" style="display:none">ডেমো মোডে আসল Admin login চলবে না — Firebase setup শেষ হলে চলবে।</p>
+    <button class="big-btn ghost" id="demoAdminBtn" style="display:none" onclick="demoAdmin()">👀 ডেমো Admin Panel দেখুন</button>
+  </div>
+  <div id="adminPanel" style="display:none">
+    <div class="card">
+      <h2>🛡️ Admin Panel</h2>
+      <p class="muted" id="adminStats"></p>
+      <button class="big-btn ghost" onclick="adminLogout()">Logout</button>
+    </div>
+    <div class="card">
+      <h2>📷 ছবি Drive সেটিংস (একবারই)</h2>
+      <p class="hint">Apps Script Web App-এর URL এখানে একবার বসালেই সব সদস্যের ছবি নিজে নিজে Google Drive-এ সেভ হবে। সদস্যদের কোনো লিংক লাগবে না। ধাপ SETUP-easy.txt-তে আছে।</p>
+      <label>Drive Upload URL</label>
+      <input id="driveUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="err" id="driveErr"></div><div class="ok" id="driveOk"></div>
+      <button class="big-btn green" onclick="saveDriveSettings()">💾 সেভ করুন</button>
+    </div>
+    <div class="card">
+      <h2>📥 পুরনো ডোনার Import (Google Sheet CSV)</h2>
+      <p class="hint">Sheet থেকে Download → CSV ফাইলটা এখানে বাছুন। একই মোবাইল থাকলে বাদ যাবে, ডুপ্লিকেট হবে না।</p>
+      <input type="file" id="csvFile" accept=".csv,text/csv" onchange="previewCsv(event)">
+      <div class="ok" id="csvInfo"></div><div class="err" id="csvErr"></div>
+      <button class="big-btn green" id="csvBtn" style="display:none" onclick="importCsv()">Import করুন</button>
+    </div>
+    <div class="card" id="adminEditCard" style="display:none">
+      <h2>✏️ ডোনার Edit</h2>
+      <label>নাম</label><input id="eName">
+      <label>মোবাইল</label><input id="eMobile" inputmode="tel">
+      <label>রক্তের গ্রুপ</label><select id="eGroup"></select>
+      <label>জেলা</label><select id="eDistrict"></select>
+      <label>উপজেলা</label><input id="eUpazila">
+      <label>এলাকা</label><input id="eArea">
+      <label>শেষ রক্তদানের তারিখ</label><input id="eLast" type="date">
+      <div class="switch-row"><div class="lab">🟢 প্রস্তুত আছেন</div>
+        <label class="switch"><input type="checkbox" id="eAvail"><span class="slider"></span></label></div>
+      <button class="big-btn green" onclick="saveAdminEdit()">💾 Save করুন</button>
+      <button class="big-btn ghost" onclick="document.getElementById('adminEditCard').style.display='none'">বাতিল</button>
+    </div>
+    <div class="card"><h2>🧑‍🤝‍🧑 কো-অর্ডিনেটর আবেদন</h2><div id="adminCoordApps"></div></div>
+    <div class="card">
+      <h2>➕ কো-অর্ডিনেটর যোগ / Edit</h2>
+      <div class="err" id="acErr"></div><div class="ok" id="acOk"></div>
+      <label>নাম</label><input id="acName">
+      <label>মোবাইল</label><input id="acMobile" inputmode="tel">
+      <label>জেলা</label><select id="acDistrict"></select>
+      <label>উপজেলা</label><input id="acUpazila">
+      <label>এলাকা</label><input id="acArea">
+      <button class="big-btn green" onclick="saveCoordinator()">💾 Save করুন</button>
+      <button class="big-btn ghost" onclick="clearCoordForm()">বাতিল / নতুন</button>
+      <h2 style="margin-top:20px">🧑‍🤝‍🧑 সব কো-অর্ডিনেটর</h2>
+      <div id="adminCoordinators"></div>
+    </div>
+    <div class="card">
+      <h2>🙋 স্বেচ্ছাসেবী (কাজ করতে আগ্রহী)</h2>
+      <label>জেলা দিয়ে খুঁজুন</label>
+      <select id="avDistrict" onchange="renderAdminVolunteers()"></select>
+      <label>উপজেলা / এলাকা</label>
+      <input id="avUpazila" placeholder="উপজেলা লিখুন" oninput="renderAdminVolunteers()">
+      <div id="adminVolunteers" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>☎️ জরুরি নম্বর যোগ / Edit (হাসপাতাল, অ্যাম্বুলেন্স)</h2>
+      <p class="hint">এলাকার হাসপাতাল/অ্যাম্বুলেন্সের নম্বর এখানে যোগ করলে "জরুরি নম্বর" অপশনে সবাই দেখতে পাবে। সঠিক নম্বর যাচাই করে বসাবেন।</p>
+      <div class="err" id="aeErr"></div><div class="ok" id="aeOk"></div>
+      <label>নাম</label><input id="aeName" placeholder="যেমন: হাটহাজারী উপজেলা স্বাস্থ্য কমপ্লেক্স">
+      <label>নম্বর</label><input id="aeNumber" placeholder="যেমন: 017XXXXXXXX বা 999" inputmode="tel">
+      <label>ধরন</label>
+      <select id="aeCategory">
+        <option value="hospital">🏥 হাসপাতাল</option>
+        <option value="ambulance">🚑 অ্যাম্বুলেন্স</option>
+        <option value="emergency">🚨 জরুরি সেবা</option>
+        <option value="other">☎️ অন্যান্য</option>
+      </select>
+      <label>জেলা</label><select id="aeDistrict"></select>
+      <label>উপজেলা / এলাকা</label><input id="aeUpazila" placeholder="উপজেলা / এলাকা">
+      <label>নোট (ইচ্ছা হলে)</label><input id="aeNote" maxlength="200" placeholder="যেমন: ২৪ ঘণ্টা খোলা">
+      <button class="big-btn green" onclick="saveEmergencyContact()">💾 Save করুন</button>
+      <button class="big-btn ghost" onclick="clearEmergencyForm()">বাতিল / নতুন</button>
+      <h2 style="margin-top:20px">☎️ যোগ করা সব জরুরি নম্বর</h2>
+      <div id="adminEmergency"></div>
+    </div>
+    <div class="card"><h2>🩸 সব ডোনার</h2><div id="adminDonors"></div></div>
+    <div class="card"><h2>🚨 সব অনুরোধ</h2><div id="adminRequests"></div></div>
+    <div class="card"><h2>📢 অভিযোগ ও পরামর্শ</h2><div id="adminFeedback"></div></div>
+  </div>
+</section>
+</main>
+
+<footer class="nav"><div class="in">
+  <button class="fbtn active" data-view="home" onclick="go('home')"><span class="fic">🏠</span>হোম</button>
+  <button class="fbtn" data-view="search" onclick="go('search')"><span class="fic">🔍</span>রক্তদাতা খুঁজুন</button>
+  <button class="fbtn centre" data-view="register" onclick="go('register')"><span class="fic">🩸</span>ডোনার হোন</button>
+  <button class="fbtn" data-view="requests" onclick="go('requests')"><span class="fic">🚨</span>অনুরোধ</button>
+  <button class="fbtn" data-view="more" onclick="go('more')"><span class="fic">☰</span>আরও</button>
+</div></footer>
+
+<div class="id-overlay" id="idOverlay">
+  <div class="id-wrap">
+    <div id="idCardBox"></div>
+    <div class="id-actions" id="idActions" style="display:none">
+      <button class="dl" onclick="downloadIdCard()">⬇️ Download</button>
+      <button class="sh" onclick="shareIdCard()">📤 Share করুন</button>
+    </div>
+    <button class="id-close" onclick="closeIdCard()">✖ বন্ধ করুন</button>
+  </div>
+</div>
+<div class="poster-overlay" id="posterOverlay">
+  <div class="poster-wrap">
+    <img id="posterImg" alt="জরুরি রক্ত লাগবে পোস্টার">
+    <div class="id-actions">
+      <button class="dl" onclick="downloadPoster()">⬇️ Download</button>
+      <button class="sh" onclick="sharePoster()">📤 Share করুন</button>
+    </div>
+    <button class="id-close" onclick="closePoster()">✖ বন্ধ করুন</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* QR Code Generator for JavaScript — Kazuhiko Arase, MIT license (embedded, offline QR) */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
       }
     }
-  </script>
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+"use strict";
+const GROUPS=["A+","A-","B+","B-","AB+","AB-","O+","O-"];
+const DISTRICTS=[["Dhaka","ঢাকা"],["Gazipur","গাজীপুর"],["Narayanganj","নারায়ণগঞ্জ"],["Tangail","টাঙ্গাইল"],["Kishoreganj","কিশোরগঞ্জ"],["Manikganj","মানিকগঞ্জ"],["Munshiganj","মুন্সীগঞ্জ"],["Rajbari","রাজবাড়ী"],["Madaripur","মাদারীপুর"],["Gopalganj","গোপালগঞ্জ"],["Faridpur","ফরিদপুর"],["Shariatpur","শরীয়তপুর"],["Narsingdi","নরসিংদী"],["Chattogram","চট্টগ্রাম"],["Cox's Bazar","কক্সবাজার"],["Rangamati","রাঙ্গামাটি"],["Bandarban","বান্দরবান"],["Khagrachhari","খাগড়াছড়ি"],["Feni","ফেনী"],["Noakhali","নোয়াখালী"],["Lakshmipur","লক্ষ্মীপুর"],["Cumilla","কুমিল্লা"],["Chandpur","চাঁদপুর"],["Brahmanbaria","ব্রাহ্মণবাড়িয়া"],["Rajshahi","রাজশাহী"],["Natore","নাটোর"],["Naogaon","নওগাঁ"],["Chapainawabganj","চাঁপাইনবাবগঞ্জ"],["Pabna","পাবনা"],["Sirajganj","সিরাজগঞ্জ"],["Bogura","বগুড়া"],["Joypurhat","জয়পুরহাট"],["Khulna","খুলনা"],["Bagerhat","বাগেরহাট"],["Satkhira","সাতক্ষীরা"],["Jashore","যশোর"],["Magura","মাগুরা"],["Narail","নড়াইল"],["Kushtia","কুষ্টিয়া"],["Meherpur","মেহেরপুর"],["Chuadanga","চুয়াডাঙ্গা"],["Jhenaidah","ঝিনাইদহ"],["Barishal","বরিশাল"],["Jhalokati","ঝালকাঠি"],["Pirojpur","পিরোজপুর"],["Patuakhali","পটুয়াখালী"],["Barguna","বরগুনা"],["Bhola","ভোলা"],["Sylhet","সিলেট"],["Moulvibazar","মৌলভীবাজার"],["Habiganj","হবিগঞ্জ"],["Sunamganj","সুনামগঞ্জ"],["Rangpur","রংপুর"],["Dinajpur","দিনাজপুর"],["Gaibandha","গাইবান্ধা"],["Kurigram","কুড়িগ্রাম"],["Lalmonirhat","লালমনিরহাট"],["Nilphamari","নীলফামারী"],["Panchagarh","পঞ্চগড়"],["Thakurgaon","ঠাকুরগাঁও"],["Mymensingh","ময়মনসিংহ"],["Jamalpur","জামালপুর"],["Sherpur","শেরপুর"],["Netrokona","নেত্রকোণা"]];
+const DISTRICT_EN2BN={};DISTRICTS.forEach(d=>DISTRICT_EN2BN[d[0].toLowerCase()]=d[1]);
+Object.assign(DISTRICT_EN2BN,{"chittagong":"চট্টগ্রাম","comilla":"কুমিল্লা","jessore":"যশোর","bogra":"বগুড়া","barisal":"বরিশাল","cox bazar":"কক্সবাজার","coxs bazar":"কক্সবাজার","nawabganj":"চাঁপাইনবাবগঞ্জ","chapainawabgonj":"চাঁপাইনবাবগঞ্জ"});
+
+const DEMO = !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.indexOf("YOUR_")===0;
+let db=null, auth=null, isAdmin=false, dataLoaded=false, connected=false;
+let donors={}, requests={}, feedbacks={}, coordinators={}, coordApps={}, volunteers={}, emergencyContacts={};
+let searchGroup="", myDonorId=null, editDonorId=null, editCoordId=null, csvRows=null, deferredInstall=null;
+let settingsDriveUrl="", currentIdCard=null, editEmergencyId=null, lastPostedRequest=null, currentPoster=null, numCat="সব";
+const photoPick={r:null,ca:null,m:null};
+
+function daysAgoISO(n){const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);}
+const DEMO_DONORS=[
+ ["demo1","মোহাম্মদ সোহেল","01812345671","O+","পুরুষ","চট্টগ্রাম","হাটহাজারী","কাটাখালী",daysAgoISO(140),true],
+ ["demo2","আব্দুল করিম","01712345672","B+","পুরুষ","চট্টগ্রাম","হাটহাজারী","",daysAgoISO(20),true],
+ ["demo3","ফাতেমা বেগম","01912345673","A+","মহিলা","চট্টগ্রাম","রাউজান","", "",true],
+ ["demo4","রাহিম উদ্দিন","01612345674","O-","পুরুষ","ঢাকা","মিরপুর","",daysAgoISO(200),true],
+ ["demo5","সাকিব হাসান","01512345675","AB+","পুরুষ","ঢাকা","উত্তরা","",daysAgoISO(95),false],
+ ["demo6","নুসরাত জাহান","01312345676","B-","মহিলা","কুমিল্লা","দাউদকান্দি","",daysAgoISO(300),true],
+ ["demo7","তানভীর আহমেদ","01412345677","A-","পুরুষ","সিলেট","সিলেট সদর","",daysAgoISO(10),true],
+ ["demo8","ইমরান হোসেন","01812345678","O+","পুরুষ","চট্টগ্রাম","পটিয়া","",daysAgoISO(120),true],
+ ["demo9","শারমিন আক্তার","01712345679","AB-","মহিলা","রাজশাহী","পবা","", "",true],
+ ["demo10","হাসান মাহমুদ","01912345670","B+","পুরুষ","খুলনা","খুলনা সদর","",daysAgoISO(89),true]
+];
+function loadDemo(){
+  donors={};DEMO_DONORS.forEach(d=>donors[d[0]]={name:d[1],mobile:d[2],group:d[3],gender:d[4],district:d[5],upazila:d[6],area:d[7],lastDonation:d[8],neverDonated:!d[8],available:d[9],createdAt:Date.now()});
+  requests={
+    demor1:{patient:"",group:"O+",bags:2,hospital:"চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল",district:"চট্টগ্রাম",upazila:"পাঁচলাইশ",neededDate:daysAgoISO(-1),contactName:"রফিকুল ইসলাম",contactMobile:"01812345680",note:"অপারেশনের জন্য জরুরি",status:"active",createdAt:Date.now()-3600e3},
+    demor2:{patient:"",group:"B-",bags:1,hospital:"ঢাকা মেডিকেল কলেজ হাসপাতাল",district:"ঢাকা",upazila:"শাহবাগ",neededDate:daysAgoISO(0),contactName:"মাহমুদুল হক",contactMobile:"01712345681",note:"",status:"active",createdAt:Date.now()-7200e3}
+  };
+  feedbacks={};
+  emergencyContacts={}; /* demo: local hospital number invent kora hoy nai, admin jog korbe */
+  coordinators={
+    democ1:{name:"মোহাম্মদ জেসমুল হাসান",mobile:"01812345690",district:"চট্টগ্রাম",upazila:"হাটহাজারী",area:"কাটাখালী",note:"",createdAt:Date.now()-86400e3},
+    democ2:{name:"আরিফুল ইসলাম",mobile:"01712345691",district:"চট্টগ্রাম",upazila:"রাউজান",area:"",note:"",createdAt:Date.now()-86000e3},
+    democ3:{name:"শাহাদাত হোসেন",mobile:"01912345692",district:"ঢাকা",upazila:"মিরপুর",area:"",note:"",createdAt:Date.now()-85000e3},
+    democ4:{name:"রুমানা আক্তার",mobile:"01612345693",district:"কুমিল্লা",upazila:"কুমিল্লা সদর",area:"",note:"",createdAt:Date.now()-84000e3}
+  };
+  coordApps={
+    demoa1:{name:"কামরুল হাসান",mobile:"01512345694",district:"চট্টগ্রাম",upazila:"পটিয়া",area:"",note:"৩ বছর ধরে রক্তদাতা খুঁজে দিই",createdAt:Date.now()-3600e3}
+  };
+  volunteers={
+    demov1:{name:"সাইফুল ইসলাম",mobile:"01312345695",district:"চট্টগ্রাম",upazila:"হাটহাজারী",area:"",works:"রক্তদাতা খুঁজে দেওয়া, জরুরি অনুরোধ শেয়ার করা",time:"সন্ধ্যার পর",note:"",createdAt:Date.now()-7200e3},
+    demov2:{name:"তাসনিম ফেরদৌস",mobile:"01412345696",district:"ঢাকা",upazila:"উত্তরা",area:"",works:"রক্তদান ক্যাম্পে সাহায্য",time:"শুক্রবার",note:"",createdAt:Date.now()-7000e3}
+  };
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BN_DIGITS="০১২৩৪৫৬৭৮৯";
+function toEnDigits(s){return String(s||"").replace(/[০-৯]/g,d=>BN_DIGITS.indexOf(d));}
+function toBnNum(n){return String(n).replace(/\d/g,d=>BN_DIGITS[d]);}
+function normMobile(s){let m=toEnDigits(s).replace(/[^0-9]/g,"");if(m.startsWith("880"))m=m.slice(2);if(m.startsWith("88")&&m.length===13)m=m.slice(2);return m;}
+function validMobile(s){return /^01[3-9]\d{8}$/.test(normMobile(s));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function showMsg(id,msg){const e=$(id);e.textContent=msg;e.style.display=msg?"block":"none";}
+function readyInfo(d){
+  if(d.available===false)return{ready:false,cls:"no",txt:"এখন প্রস্তুত নন"};
+  if(!d.lastDonation)return{ready:true,cls:"yes",txt:"🟢 প্রস্তুত"};
+  const last=new Date(d.lastDonation+"T00:00:00");if(isNaN(last))return{ready:true,cls:"yes",txt:"🟢 প্রস্তুত"};
+  const diff=Math.floor((new Date().setHours(0,0,0,0)-last.getTime())/86400000);
+  if(diff>=90)return{ready:true,cls:"yes",txt:"🟢 প্রস্তুত ("+toBnNum(diff)+" দিন আগে দিয়েছেন)"};
+  return{ready:false,cls:"wait",txt:"আরো "+toBnNum(90-diff)+" দিন বাকি"};
+}
+function go(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-"+view).classList.add("active");
+  const footMap={home:"home",search:"search",register:"register",requests:"requests",more:"more",myupdate:"more",feedback:"more",info:"more",about:"more",admin:"more",coordinator:"more",volunteer:"more",emergency:"home",match:"requests",numbers:"more"};
+  document.querySelectorAll(".fbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===footMap[view]));
+  window.scrollTo(0,0);
+}
+function fillSelect(id,options,placeholder){
+  const s=$(id);s.innerHTML="";
+  if(placeholder!==null){const o=document.createElement("option");o.value="";o.textContent=placeholder;s.appendChild(o);}
+  options.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});
+}
+function initForms(){
+  const bnDistricts=DISTRICTS.map(d=>d[1]);
+  fillSelect("sDistrict",bnDistricts,"সব জেলা");
+  fillSelect("cDistrict",bnDistricts,"সব জেলা");
+  fillSelect("avDistrict",bnDistricts,"সব জেলা");
+  fillSelect("eCoordDistrict",bnDistricts,"সব জেলা (সারা বাংলাদেশ)");
+  fillSelect("enDistrict",bnDistricts,"সব জেলা (সারা বাংলাদেশ)");
+  fillSelect("aeDistrict",bnDistricts,"সারা বাংলাদেশ");
+  ["rDistrict","qDistrict","mDistrict","eDistrict","caDistrict","vDistrict","acDistrict"].forEach(id=>fillSelect(id,bnDistricts,"জেলা বাছুন"));
+  $("heroGroups").innerHTML=GROUPS.map(g=>'<button type="button" class="hchip" onclick="searchGroup=\''+g+'\';go(\'search\');renderSearch()">'+g+'</button>').join("");
+  ["rGroup","qGroup","mGroup","eGroup"].forEach(id=>fillSelect(id,GROUPS,"গ্রুপ বাছুন"));
+  $("searchGroups").innerHTML=GROUPS.map(g=>'<button type="button" class="gchip" data-g="'+g+'" onclick="pickSearchGroup(\''+g+'\')"><b>'+g+'</b><span>খুঁজুন</span></button>').join("");
+  const today=new Date().toISOString().slice(0,10);
+  $("rLast").max=today;$("mLast").max=today;$("eLast").max=today;$("qDate").min=today;
+}
+function pickSearchGroup(g){searchGroup=(searchGroup===g?"":g);renderSearch();}
+function donorCard(id,d){
+  const r=readyInfo(d);
+  const place=[d.upazila,d.district,d.area].filter(Boolean).join(", ");
+  const thumb=d.photoUrl?'<img class="thumb" src="'+esc(d.photoUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="badge-group">'+esc(d.group)+'</div>';
+  return '<div class="donor">'+thumb+'<div class="info">'
+    +'<div class="name-row"><span class="name">'+esc(d.name)+'</span><span class="ready yes" style="margin-top:0">'+esc(d.group)+'</span></div><div class="place">📍 '+esc(place)+'</div>'
+    +'<span class="ready '+r.cls+'">'+esc(r.txt)+'</span>'
+    +'<div class="actions"><a class="act call" href="tel:+88'+esc(d.mobile)+'">📞 কল করুন</a>'
+    +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(d.mobile)+'">💬 WhatsApp</a>'
+    +'<button class="act idcard" onclick="openIdCard(\'donor\',\''+id+'\')">🪪 ID কার্ড</button></div>'
+    +'</div></div>';
+}
+function requestCard(id,q,admin){
+  const done=q.status==="done";
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+  let h='<div class="donor req-card'+(done?" done-card":"")+'"><div class="badge-group">'+esc(q.group)+'</div><div class="info">'
+    +'<div class="name">'+esc(q.group)+' রক্ত লাগবে — '+toBnNum(q.bags||1)+' ব্যাগ'+(done?" ✅ হয়ে গেছে":"")+'</div>'
+    +'<div class="place">🏥 '+esc(q.hospital)+'</div>'
+    +'<div class="place">📍 '+esc([q.upazila,q.district].filter(Boolean).join(", "))+(dateTxt?" • 📅 "+esc(dateTxt):"")+'</div>'
+    +(q.patient?'<div class="place">রোগী: '+esc(q.patient)+'</div>':"")
+    +(q.note?'<div class="place">'+esc(q.note)+'</div>':"")
+    +'<div class="place">যোগাযোগ: '+esc(q.contactName)+'</div>'
+    +'<div class="actions"><a class="act call" href="tel:+88'+esc(q.contactMobile)+'">📞 কল করুন</a>'
+    +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(q.contactMobile)+'">💬 WhatsApp</a></div>'
+    +'<div class="actions"><button class="act match" onclick="openMatch(\''+id+'\')">🎯 মিলে যাওয়া ডোনার</button>'
+    +'<button class="act poster" onclick="openPoster(\''+id+'\')">🖼️ পোস্টার বানান</button>'
+    +'<button class="act share" onclick="shareRequest(\''+id+'\')">📤 Share</button></div>';
+  if(admin)h+='<div class="actions">'
+    +(done?"":'<button class="act small done" onclick="adminRequestDone(\''+id+'\')">✅ হয়ে গেছে</button>')
+    +'<button class="act small del" onclick="adminRequestDelete(\''+id+'\')">🗑️ Delete</button></div>';
+  return h+"</div></div>";
+}
+function sortedRequests(){return Object.keys(requests).map(id=>[id,requests[id]]).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));}
+function renderAll(){renderDashboard();renderSearch();renderRequests();renderCoordinators();renderEmergencyCoords();renderEmergencyNumbers();renderAdmin();}
+function renderDashboard(){
+  const list=Object.values(donors);
+  $("totalDonors").textContent=toBnNum(list.length);
+  const maxC=Math.max(1,...GROUPS.map(g=>list.filter(d=>d.group===g).length));
+  $("groupCounts").innerHTML=GROUPS.map(g=>{
+    const c=list.filter(d=>d.group===g).length;
+    return '<button type="button" class="gchip" onclick="searchGroup=\''+g+'\';go(\'search\');renderSearch()"><b>'+g+'</b><span>'+toBnNum(c)+' জন</span><div class="bar"><i style="width:'+Math.round(c/maxC*100)+'%"></i></div></button>';
+  }).join("");
+  const latest=sortedRequests().filter(r=>r[1].status!=="done").slice(0,3);
+  $("homeRequests").innerHTML=latest.length?latest.map(r=>requestCard(r[0],r[1],false)).join(""):'<div class="empty">এখন কোনো জরুরি অনুরোধ নেই।</div>';
+}
+function renderSearch(){
+  document.querySelectorAll("#searchGroups .gchip").forEach(c=>c.classList.toggle("sel",c.dataset.g===searchGroup));
+  const dist=$("sDistrict").value, upa=$("sUpazila").value.trim(), readyOnly=$("sReady").checked;
+  let list=Object.keys(donors).map(id=>[id,donors[id]]);
+  if(searchGroup)list=list.filter(x=>x[1].group===searchGroup);
+  if(dist)list=list.filter(x=>x[1].district===dist);
+  if(upa)list=list.filter(x=>((x[1].upazila||"")+" "+(x[1].area||"")).indexOf(upa)>=0);
+  if(readyOnly)list=list.filter(x=>readyInfo(x[1]).ready);
+  list.sort((a,b)=>(readyInfo(b[1]).ready-readyInfo(a[1]).ready)||String(a[1].name).localeCompare(String(b[1].name),"bn"));
+  $("searchResults").innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন ডোনার পাওয়া গেছে</p>'
+    +(list.length?list.map(x=>donorCard(x[0],x[1])).join(""):'<div class="card empty"><span class="eic">🔍</span>এই খোঁজে কোনো ডোনার পাওয়া যায়নি।<br>জেলা বদলে বা "শুধু প্রস্তুত" বন্ধ করে আবার দেখুন।</div>');
+}
+function renderRequests(){
+  const list=sortedRequests();
+  $("requestList").innerHTML=list.length?list.map(r=>requestCard(r[0],r[1],false)).join(""):'<div class="card empty">এখন কোনো রক্তের অনুরোধ নেই।</div>';
+}
+function toggleReqForm(){const c=$("reqFormCard");c.style.display=c.style.display==="none"?"block":"none";if(c.style.display==="block")c.scrollIntoView({behavior:"smooth"});}
+function openReqForm(){go("requests");$("reqFormCard").style.display="block";window.scrollTo(0,0);}
+
+/* ===== save helpers: demo = local memory, live = Firebase per-record ===== */
+function saveRecord(node,data){
+  if(DEMO){const id="demo"+Date.now()+Math.floor(Math.random()*999);
+    if(node==="donors")donors[id]=data;else if(node==="requests")requests[id]=data;
+    else if(node==="coordinators")coordinators[id]=data;
+    else if(node==="coordinatorApplications")coordApps[id]=data;
+    else if(node==="volunteers")volunteers[id]=data;
+    else if(node==="emergencyContacts")emergencyContacts[id]=data;
+    else feedbacks[id]=data;
+    renderAll();return Promise.resolve(id);}
+  return db.ref(node).push(data).then(r=>r.key);
+}
+function registerDonor(){
+  showMsg("regErr","");showMsg("regOk","");
+  const name=$("rName").value.trim(),mobile=normMobile($("rMobile").value),group=$("rGroup").value;
+  const genderEl=document.querySelector('input[name="rGender"]:checked');
+  const district=$("rDistrict").value,upazila=$("rUpazila").value.trim();
+  if(!name)return showMsg("regErr","আপনার পুরো নাম লিখুন।");
+  if(!validMobile(mobile))return showMsg("regErr","সঠিক মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)।");
+  if(!group)return showMsg("regErr","রক্তের গ্রুপ বাছুন।");
+  if(!district)return showMsg("regErr","জেলা বাছুন।");
+  if(!upazila)return showMsg("regErr","উপজেলা লিখুন।");
+  if(Object.values(donors).some(d=>normMobile(d.mobile)===mobile))
+    return showMsg("regErr","এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন আছে। তথ্য বদলাতে আরও → আমার তথ্য আপডেট-এ যান।");
+  const never=$("rNever").checked;
+  const data={name:name,mobile:mobile,group:group,gender:genderEl?genderEl.value:"",district:district,upazila:upazila,
+    area:$("rArea").value.trim(),lastDonation:never?"":$("rLast").value,neverDonated:never,
+    available:$("rAvail").checked,memberId:newMemberId(),createdAt:Date.now()};
+  $("regBtn").disabled=true;
+  preparePhoto("r",data.memberId).then(ph=>{
+    Object.assign(data,ph.fields);
+    return saveRecord("donors",data).then(id=>{
+      showMsg("regOk","✅ ধন্যবাদ "+name+"! আপনার নিবন্ধন হয়ে গেছে। আপনার Smart ID: "+data.memberId+ph.note);
+      toast("নিবন্ধন হয়ে গেছে ✅");
+      ["rName","rMobile","rUpazila","rArea","rLast"].forEach(id=>$(id).value="");
+      $("rGroup").value="";$("rDistrict").value="";clearPhoto("r");
+      setTimeout(()=>openIdCard("donor",id),700);
+    });
+  }).catch(e=>showMsg("regErr","সেভ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  .finally(()=>$("regBtn").disabled=false);
+}
+function postRequest(){
+  showMsg("reqErr","");showMsg("reqOk","");
+  const group=$("qGroup").value,bags=parseInt(toEnDigits($("qBags").value),10);
+  const hospital=$("qHospital").value.trim(),district=$("qDistrict").value,date=$("qDate").value;
+  const cName=$("qContactName").value.trim(),cMobile=normMobile($("qContactMobile").value);
+  if(!group)return showMsg("reqErr","রক্তের গ্রুপ বাছুন।");
+  if(!bags||bags<1||bags>20)return showMsg("reqErr","কয় ব্যাগ লাগবে লিখুন (১–২০)।");
+  if(!hospital)return showMsg("reqErr","হাসপাতালের নাম লিখুন।");
+  if(!district)return showMsg("reqErr","জেলা বাছুন।");
+  if(!date)return showMsg("reqErr","কবে লাগবে তারিখ বাছুন।");
+  if(!cName)return showMsg("reqErr","যোগাযোগের নাম লিখুন।");
+  if(!validMobile(cMobile))return showMsg("reqErr","যোগাযোগের সঠিক মোবাইল নম্বর দিন।");
+  const data={patient:$("qPatient").value.trim(),group:group,bags:bags,hospital:hospital,district:district,
+    upazila:$("qUpazila").value.trim(),neededDate:date,contactName:cName,contactMobile:cMobile,
+    note:$("qNote").value.trim(),status:"active",createdAt:Date.now()};
+  $("reqBtn").disabled=true;
+  saveRecord("requests",data).then(id=>{
+    lastPostedRequest={id:id,data:data};
+    showMsg("reqOk","✅ অনুরোধ পোস্ট হয়ে গেছে।");
+    toast("অনুরোধ পোস্ট হয়েছে 🚨");
+    setTimeout(()=>openMatch(id),500);
+  }).catch(e=>showMsg("reqErr","পোস্ট হয়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  .finally(()=>$("reqBtn").disabled=false);
+}
+function sendFeedback(){
+  showMsg("fErr","");showMsg("fOk","");
+  const msg=$("fMsg").value.trim();
+  if(!msg)return showMsg("fErr","বিস্তারিত লিখুন।");
+  const mob=$("fMobile").value.trim();
+  if(mob&&!validMobile(mob))return showMsg("fErr","মোবাইল নম্বর ঠিক করে দিন, বা খালি রাখুন।");
+  saveRecord("feedback",{name:$("fName").value.trim(),mobile:mob?normMobile(mob):"",type:$("fType").value,message:msg,createdAt:Date.now()})
+    .then(()=>{showMsg("fOk","✅ পাঠানো হয়ে গেছে। ধন্যবাদ!");$("fMsg").value="";toast("পাঠানো হয়েছে ✅");})
+    .catch(e=>showMsg("fErr","পাঠানো যায়নি — আবার চেষ্টা করুন।"));
+}
+function findMyDonor(){
+  showMsg("mErr","");showMsg("mOk","");
+  const mobile=normMobile($("mMobile").value);
+  if(!validMobile(mobile))return showMsg("mErr","সঠিক মোবাইল নম্বর দিন।");
+  const found=Object.keys(donors).find(id=>normMobile(donors[id].mobile)===mobile);
+  if(!found)return showMsg("mErr","এই নম্বরে কোনো ডোনার পাওয়া যায়নি। নম্বর ঠিক আছে কিনা দেখুন।");
+  myDonorId=found;const d=donors[found];
+  $("mName").value=d.name||"";$("mGroup").value=d.group||"";$("mDistrict").value=d.district||"";
+  $("mUpazila").value=d.upazila||"";$("mArea").value=d.area||"";$("mLast").value=d.lastDonation||"";
+  $("mAvail").checked=d.available!==false;
+  $("mForm").style.display="block";
+  showMsg("mOk","✅ আপনার তথ্য পাওয়া গেছে। বদলে আপডেট পাঠান।");
+}
+function saveMyDonor(){
+  if(!myDonorId)return;
+  const d=donors[myDonorId];
+  const upd={name:$("mName").value.trim(),mobile:d.mobile,group:$("mGroup").value,district:$("mDistrict").value,
+    upazila:$("mUpazila").value.trim(),area:$("mArea").value.trim(),lastDonation:$("mLast").value,
+    neverDonated:!$("mLast").value,available:$("mAvail").checked};
+  if(!upd.name||!upd.group||!upd.district||!upd.upazila)return showMsg("mErr","নাম, গ্রুপ, জেলা, উপজেলা — সব পূরণ করুন।");
+  preparePhoto("m",memberIdFor(myDonorId,d)).then(ph=>{
+    Object.assign(upd,ph.fields);
+    if(DEMO||isAdmin){
+      if(DEMO){Object.assign(donors[myDonorId],upd);renderAll();}
+      else db.ref("donors/"+myDonorId).update(upd);
+      showMsg("mOk","✅ তথ্য আপডেট হয়ে গেছে।"+ph.note);toast("আপডেট হয়েছে ✅");clearPhoto("m");return;
+    }
+    sendMyCorrection(upd,ph);
+  });
+}
+function sendMyCorrection(upd,ph){
+  /* Live mode: public update rules-e bondho (security). Correction admin-er kache jay. */
+  const text="ডোনার তথ্য আপডেট অনুরোধ\nনাম: "+upd.name+"\nমোবাইল: "+upd.mobile+"\nগ্রুপ: "+upd.group
+    +"\nজেলা: "+upd.district+"\nউপজেলা: "+upd.upazila+"\nএলাকা: "+upd.area
+    +"\nশেষ রক্তদান: "+(upd.lastDonation||"কখনো দিইনি")+"\nপ্রস্তুত: "+(upd.available?"হ্যাঁ":"না")
+    +(upd.photoUrl?"\nছবি (Drive): "+upd.photoUrl+"\nphotoId: "+(upd.photoId||""):"");
+  saveRecord("feedback",{name:upd.name,mobile:upd.mobile,type:"📝 সংশোধন",message:text,createdAt:Date.now()})
+    .then(()=>{showMsg("mOk","✅ আপডেট পাঠানো হয়েছে। অ্যাডমিন যাচাই করে বসিয়ে দেবেন।"+(ph?ph.note:""));toast("আপডেট পাঠানো হয়েছে ✅");clearPhoto("m");})
+    .catch(()=>showMsg("mErr","পাঠানো যায়নি — আবার চেষ্টা করুন।"));
+}
+
+/* ===== উপজেলা কো-অর্ডিনেটর ===== */
+function toggleCoordForm(){const c=$("coordFormCard");c.style.display=c.style.display==="none"?"block":"none";if(c.style.display==="block")c.scrollIntoView({behavior:"smooth"});}
+function coordinatorCard(id,c,admin){
+  const place=[c.upazila,c.district,c.area].filter(Boolean).join(", ");
+  const initial=esc(String(c.name||"?").trim().charAt(0));
+  const cthumb=c.photoUrl?'<img class="thumb" src="'+esc(c.photoUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="avatar">'+initial+'</div>';
+  let h='<div class="donor">'+cthumb+'<div class="info">'
+    +'<div class="name">'+esc(c.name)+'</div><div class="place">📍 '+esc(place)+'</div>'
+    +'<span class="coord-badge">🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর</span>'
+    +(c.note?'<div class="place">'+esc(c.note)+'</div>':"")
+    +'<div class="actions"><a class="act call" href="tel:+88'+esc(c.mobile)+'">📞 কল করুন</a>'
+    +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(c.mobile)+'">💬 WhatsApp</a>'
+    +'<button class="act idcard" onclick="openIdCard(\'coordinator\',\''+id+'\')">🪪 ID কার্ড</button></div>';
+  if(admin)h+='<div class="actions"><button class="act small done" onclick="adminEditCoordinator(\''+id+'\')">✏️ Edit</button>'
+    +'<button class="act small del" onclick="adminDeleteCoordinator(\''+id+'\')">🗑️ Delete</button></div>';
+  return h+"</div></div>";
+}
+function renderCoordinators(){
+  const dist=$("cDistrict")?$("cDistrict").value:"", upa=$("cUpazila")?$("cUpazila").value.trim():"";
+  if(!DEMO&&!dataLoaded){$("coordinatorList").innerHTML='<div class="skel"></div><div class="skel"></div>';return;}
+  let list=Object.keys(coordinators).map(id=>[id,coordinators[id]]);
+  if(dist)list=list.filter(x=>x[1].district===dist);
+  if(upa)list=list.filter(x=>((x[1].upazila||"")+" "+(x[1].area||"")).indexOf(upa)>=0);
+  list.sort((a,b)=>String(a[1].district).localeCompare(String(b[1].district),"bn")||String(a[1].upazila).localeCompare(String(b[1].upazila),"bn"));
+  $("coordinatorList").innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর</p>'
+    +(list.length?list.map(x=>coordinatorCard(x[0],x[1],false)).join("")
+      :'<div class="card empty"><span class="eic">🧑‍🤝‍🧑</span>এই এলাকায় এখনো কোনো কো-অর্ডিনেটর নেই।<br>আপনি হতে চাইলে নিচে আবেদন করুন।</div>');
+}
+function applyCoordinator(){
+  showMsg("caErr","");showMsg("caOk","");
+  const name=$("caName").value.trim(),mobile=normMobile($("caMobile").value);
+  const district=$("caDistrict").value,upazila=$("caUpazila").value.trim();
+  if(!name)return showMsg("caErr","আপনার পুরো নাম লিখুন।");
+  if(!validMobile(mobile))return showMsg("caErr","সঠিক মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)।");
+  if(!district)return showMsg("caErr","জেলা বাছুন।");
+  if(!upazila)return showMsg("caErr","উপজেলা লিখুন।");
+  if(Object.values(coordinators).some(c=>normMobile(c.mobile)===mobile))
+    return showMsg("caErr","এই মোবাইল নম্বর দিয়ে আগেই কো-অর্ডিনেটর আছেন।");
+  const data={name:name,mobile:mobile,district:district,upazila:upazila,area:$("caArea").value.trim(),
+    note:$("caNote").value.trim(),memberId:newMemberId(),createdAt:Date.now()};
+  $("caBtn").disabled=true;
+  preparePhoto("ca",data.memberId).then(ph=>{
+    Object.assign(data,ph.fields);
+    return saveRecord("coordinatorApplications",data).then(()=>{
+      showMsg("caOk","✅ আবেদন পাঠানো হয়েছে। অ্যাডমিন অনুমোদন করলে তালিকায় আপনার নাম আসবে।"+ph.note);
+      toast("আবেদন পাঠানো হয়েছে ✅");
+      ["caName","caMobile","caUpazila","caArea","caNote"].forEach(id=>$(id).value="");
+      $("caDistrict").value="";clearPhoto("ca");
+    });
+  }).catch(e=>showMsg("caErr","আবেদন পাঠানো যায়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  .finally(()=>$("caBtn").disabled=false);
+}
+/* ===== কাজ করতে আগ্রহী — আমি আমার এলাকায় কাজ করতে চাই (স্বেচ্ছাসেবী) ===== */
+function submitVolunteer(){
+  showMsg("vErr","");showMsg("vOk","");
+  const name=$("vName").value.trim(),mobile=normMobile($("vMobile").value);
+  const district=$("vDistrict").value,upazila=$("vUpazila").value.trim();
+  const works=[...document.querySelectorAll("#vWorks input:checked")].map(i=>i.value);
+  if(!name)return showMsg("vErr","আপনার পুরো নাম লিখুন।");
+  if(!validMobile(mobile))return showMsg("vErr","সঠিক মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)।");
+  if(!district)return showMsg("vErr","জেলা বাছুন।");
+  if(!upazila)return showMsg("vErr","উপজেলা লিখুন।");
+  if(!works.length)return showMsg("vErr","কি কাজ করতে চান — অন্তত একটা বাছুন।");
+  const data={name:name,mobile:mobile,district:district,upazila:upazila,area:$("vArea").value.trim(),
+    works:works.join(", "),time:$("vTime").value.trim(),note:$("vNote").value.trim(),createdAt:Date.now()};
+  $("vBtn").disabled=true;
+  saveRecord("volunteers",data).then(()=>{
+    showMsg("vOk","✅ ধন্যবাদ "+name+"! আপনার নাম স্বেচ্ছাসেবী তালিকায় উঠেছে। প্রয়োজনে আমরা কল করব।");
+    toast("যোগ দেওয়া হয়েছে 🙋");
+    ["vName","vMobile","vUpazila","vArea","vTime","vNote"].forEach(id=>$(id).value="");
+    $("vDistrict").value="";
+    document.querySelectorAll("#vWorks input:checked").forEach(i=>i.checked=false);
+  }).catch(e=>showMsg("vErr","পাঠানো যায়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  .finally(()=>$("vBtn").disabled=false);
+}
+
+/* ===== Smart ID card + QR + photo (Drive) ===== */
+function memberIdFor(key,rec){
+  if(rec&&rec.memberId)return rec.memberId;
+  const clean=String(key||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase();
+  return "BL-"+(clean.slice(-8)||"MEMBER");
+}
+function newMemberId(){
+  let id,tries=0;
+  do{
+    id="BL-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+    tries++;
+  }while(tries<20&&(Object.keys(donors).some(k=>memberIdFor(k,donors[k])===id)
+    ||Object.keys(coordinators).some(k=>memberIdFor(k,coordinators[k])===id)));
+  return id;
+}
+function findByMemberId(mid){
+  mid=String(mid||"").trim().toUpperCase();if(!mid)return null;
+  let k=Object.keys(donors).find(x=>memberIdFor(x,donors[x]).toUpperCase()===mid);
+  if(k)return{kind:"donor",key:k,rec:donors[k]};
+  k=Object.keys(coordinators).find(x=>memberIdFor(x,coordinators[x]).toUpperCase()===mid);
+  if(k)return{kind:"coordinator",key:k,rec:coordinators[k]};
+  return null;
+}
+function idCardUrl(mid){
+  return location.origin+location.pathname+"?id="+encodeURIComponent(mid);
+}
+function qrSvg(text){
+  const qr=qrcode(0,"M");qr.addData(text);qr.make();
+  window.__lastQrText=text;
+  return qr.createSvgTag({cellSize:5,margin:8,scalable:true});
+}
+function openIdCard(kind,key){
+  const rec=kind==="donor"?donors[key]:coordinators[key];
+  if(!rec){showIdWarning(key);return;}
+  const mid=memberIdFor(key,rec), url=idCardUrl(mid);
+  currentIdCard={kind:kind,key:key,rec:rec,memberId:mid,url:url};
+  const place=[rec.upazila,rec.district,rec.area].filter(Boolean).join(", ");
+  const role=kind==="donor"?"🩸 রক্তদাতা":"🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর";
+  const ready=kind==="donor"?readyInfo(rec):null;
+  const photo=rec.photoUrl
+    ?'<img class="id-photo" src="'+esc(rec.photoUrl)+'" alt="" onerror="this.outerHTML=\'<div class=&quot;id-initial&quot;>'+esc(String(rec.name||"?").charAt(0))+'</div>\'">'
+    :'<div class="id-initial">'+esc(String(rec.name||"?").charAt(0))+'</div>';
+  $("idCardBox").innerHTML='<div class="smart-id" id="smartIdCard">'
+    +'<div class="id-top"><div class="id-logo">🩸</div><div><div class="id-brand">blood.lagbe</div>'
+    +'<div class="id-sub">Smart ID Card • রক্তদানে এগিয়ে আসুন, জীবন বাঁচান</div></div></div>'
+    +'<div class="id-main">'+photo+'<div><div class="id-name">'+esc(rec.name)+'</div>'
+    +'<span class="id-role">'+role+'</span>'
+    +(rec.group?'<div class="id-group">'+esc(rec.group)+'</div>':'')
+    +(ready?'<span class="ready '+ready.cls+'">'+esc(ready.txt)+'</span>':'')
+    +'</div></div>'
+    +'<div class="id-rows">📍 '+esc(place)+'<br>📱 '+esc(rec.mobile)+'</div>'
+    +'<div class="id-bottom"><div class="id-qr">'+qrSvg(url)+'</div>'
+    +'<div class="id-mid">Member ID<br><b>'+esc(mid)+'</b><br>QR স্ক্যান করলে এই ID কার্ড খুলবে।<br><span style="font-size:12.5px;color:#7a6a6a">Developer &amp; Founder: MOHAMMED JESMUL HASAN</span></div></div>'
+    +'</div>';
+  $("idActions").style.display="flex";
+  $("idOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function showIdWarning(mid){
+  currentIdCard=null;
+  $("idCardBox").innerHTML='<div class="id-warn">⚠️ যাচাই হয়নি<br><span style="font-size:14px">এই ID ('+esc(mid||"")+') দিয়ে কোনো সদস্য পাওয়া যায়নি। QR কোড বা ID ঠিক আছে কিনা দেখুন।</span></div>';
+  $("idActions").style.display="none";
+  $("idOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeIdCard(){$("idOverlay").classList.remove("open");document.body.style.overflow="";}
+function drawIdCanvas(){
+  return new Promise(resolve=>{
+    const c=currentIdCard;if(!c)return resolve(null);
+    const rec=c.rec,W=900,H=560,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const x=cv.getContext("2d");
+    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#8f0a20");g.addColorStop(.55,"#c8102e");g.addColorStop(1,"#e63946");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="#fff";x.font="800 44px sans-serif";x.fillText("🩸 blood.lagbe",44,72);
+    x.font="400 24px sans-serif";x.fillText("Smart ID Card",44,108);
+    x.font="800 40px sans-serif";x.fillText(String(rec.name||""),250,190);
+    x.font="700 27px sans-serif";
+    x.fillText(c.kind==="donor"?"রক্তদাতা":"উপজেলা কো-অর্ডিনেটর",250,232);
+    if(rec.group){x.font="800 64px sans-serif";x.fillText(rec.group,250,305);}
+    x.font="400 27px sans-serif";
+    x.fillText([rec.upazila,rec.district,rec.area].filter(Boolean).join(", "),44,410);
+    x.fillText("Mobile: "+(rec.mobile||""),44,452);
+    x.font="800 30px sans-serif";x.fillText("Member ID: "+c.memberId,44,508);
+    /* QR */
+    try{
+      const qr=qrcode(0,"M");qr.addData(c.url);qr.make();
+      const n=qr.getModuleCount(),size=190,cell=size/n,qx=W-size-44,qy=H-size-44;
+      x.fillStyle="#fff";x.fillRect(qx-12,qy-12,size+24,size+24);x.fillStyle="#000";
+      for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(qr.isDark(r,col))x.fillRect(qx+col*cell,qy+r*cell,Math.ceil(cell),Math.ceil(cell));
+    }catch(e){}
+    const finish=()=>resolve(cv);
+    if(rec.photoUrl){
+      const img=new Image();img.crossOrigin="anonymous";
+      img.onload=()=>{try{x.drawImage(img,44,140,170,170);}catch(e){}finish();};
+      img.onerror=finish;img.src=rec.photoUrl;
+      setTimeout(finish,2500);
+    }else{
+      x.fillStyle="rgba(255,255,255,.25)";x.fillRect(44,140,170,170);
+      x.fillStyle="#fff";x.font="800 90px sans-serif";
+      x.fillText(String(rec.name||"?").charAt(0),100,255);finish();
+    }
+  });
+}
+function downloadIdCard(){
+  drawIdCanvas().then(cv=>{
+    if(!cv)return;
+    const a=document.createElement("a");
+    a.href=cv.toDataURL("image/png");
+    a.download="blood-lagbe-id-"+(currentIdCard?currentIdCard.memberId:"card")+".png";
+    document.body.appendChild(a);a.click();a.remove();
+    toast("ID কার্ড Download হয়েছে ⬇️");
+  });
+}
+function shareIdCard(){
+  const c=currentIdCard;if(!c)return;
+  const text="🪪 "+c.rec.name+" — blood.lagbe Smart ID: "+c.memberId+"\n"+c.url;
+  drawIdCanvas().then(cv=>{
+    const fallback=()=>{
+      if(navigator.share)navigator.share({title:"blood.lagbe Smart ID",text:text,url:c.url}).catch(()=>{});
+      else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast("লেখা কপি হয়েছে — Facebook/WhatsApp-এ পেস্ট করুন"));
+      downloadIdCard();
+    };
+    if(cv&&cv.toBlob&&navigator.share&&navigator.canShare){
+      cv.toBlob(blob=>{
+        if(!blob)return fallback();
+        const file=new File([blob],"blood-lagbe-id-"+c.memberId+".png",{type:"image/png"});
+        if(navigator.canShare({files:[file]}))
+          navigator.share({title:"blood.lagbe Smart ID",text:text,files:[file]}).catch(()=>{});
+        else fallback();
+      },"image/png");
+    }else fallback();
+  });
+}
+/* ---- photo pick / downscale / Drive upload ---- */
+function downscaleImage(file,maxSize){
+  maxSize=maxSize||800;
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      try{
+        let w=img.naturalWidth,h=img.naturalHeight;
+        if(!w||!h)throw new Error("bad image");
+        const scale=Math.min(1,maxSize/Math.max(w,h));
+        w=Math.round(w*scale);h=Math.round(h*scale);
+        const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL("image/jpeg",0.82));
+      }catch(e){URL.revokeObjectURL(url);reject(e);}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("bad image"));};
+    img.src=url;
+  });
+}
+function handlePhoto(input,key){
+  const file=input.files&&input.files[0];if(!file)return;
+  const stat=$(key+"PhotoStatus"),prev=$(key+"PhotoPreview");
+  if(!/^image\//.test(file.type)){stat.textContent="⚠️ শুধু ছবি বাছুন (JPG/PNG)।";return;}
+  stat.textContent="ছবি তৈরি হচ্ছে…";
+  downscaleImage(file,800).then(dataUrl=>{
+    photoPick[key]={dataUrl:dataUrl,name:file.name};
+    prev.src=dataUrl;prev.style.display="block";
+    const kb=Math.round(dataUrl.length*3/4/1024);
+    stat.textContent="✅ ছবি বাছা হয়েছে ("+kb+" KB)। সেভ করলেই ছবি নিজে নিজে Drive-এ উঠবে, কোনো লিংক লাগবে না।";
+  }).catch(()=>{stat.textContent="⚠️ এই ছবিটা পড়া যায়নি — অন্য ছবি বাছুন।";});
+}
+function clearPhoto(key){
+  photoPick[key]=null;
+  const input=$(key+"Photo"),prev=$(key+"PhotoPreview"),stat=$(key+"PhotoStatus");
+  if(input)input.value="";if(prev){prev.removeAttribute("src");prev.style.display="none";}
+  if(stat)stat.textContent="ক্যামেরা বা গ্যালারি থেকে ছবি বাছুন। কোনো লিংক লাগবে না — ছবি নিজে নিজে সেভ হবে।";
+}
+function getDriveEndpoint(){
+  if(settingsDriveUrl)return settingsDriveUrl;
+  if(DRIVE_UPLOAD_URL)return DRIVE_UPLOAD_URL;
+  try{return localStorage.getItem("blDriveUrl")||"";}catch(e){return "";}
+}
+function saveDriveSettings(){
+  showMsg("driveErr","");showMsg("driveOk","");
+  const url=$("driveUrl").value.trim();
+  if(url&&!/^https:\/\/script\.google\.com\//.test(url))
+    return showMsg("driveErr","সঠিক Apps Script URL দিন (https://script.google.com/ দিয়ে শুরু)।");
+  const done=msg=>{showMsg("driveOk",msg);toast("Drive সেটিংস সেভ হয়েছে ✅");};
+  if(DEMO){
+    try{localStorage.setItem("blDriveUrl",url);}catch(e){}
+    settingsDriveUrl=url;
+    done("✅ ডেমোতে সেভ হয়েছে। Live-এ Admin login করে সেভ করলে সব ফোনে কাজ করবে।");
+    return;
+  }
+  if(!isAdmin)return showMsg("driveErr","আগে Admin login করুন।");
+  db.ref("settings").update({driveUploadUrl:url})
+    .then(()=>done("✅ সেভ হয়েছে। এখন সব সদস্যের ছবি নিজে নিজে Drive-এ উঠবে।"))
+    .catch(()=>showMsg("driveErr","সেভ হয়নি — Rules-এ settings Publish করা আছে কিনা দেখুন।"));
+}
+function uploadPhotoToDrive(dataUrl,filename){
+  const endpoint=getDriveEndpoint();
+  if(!endpoint)return Promise.reject(new Error("no-endpoint"));
+  const base64=dataUrl.split(",")[1]||"";
+  return fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({filename:filename,mimeType:"image/jpeg",data:base64})})
+    .then(r=>r.text()).then(t=>{
+      let j;try{j=JSON.parse(t);}catch(e){throw new Error("bad-response");}
+      if(!j.ok||!j.url)throw new Error(j.error||"upload-failed");
+      return j;
+    });
+}
+function preparePhoto(key,memberId){
+  const pick=photoPick[key];
+  if(!pick)return Promise.resolve({fields:{},note:""});
+  if(!getDriveEndpoint())
+    return Promise.resolve({fields:{},note:" ছবি Drive-এ ওঠেনি — Drive setup এখনো বাকি আছে (ডেমো/সেটআপ pending)। তথ্য সেভ হয়েছে, ছবি পরে আবার দেওয়া যাবে।"});
+  return uploadPhotoToDrive(pick.dataUrl,(memberId||"member")+"-"+Date.now()+".jpg")
+    .then(j=>({fields:{photoUrl:j.url,photoId:j.id||""},note:" ছবি Drive-এ সেভ হয়েছে ✅"}))
+    .catch(()=>({fields:{},note:" ছবি Drive-এ ওঠেনি — ইন্টারনেট/Drive setup দেখে পরে আবার ছবি দিন। তথ্য সেভ হয়েছে।"}));
+}
+
+/* ===== share / install ===== */
+function shareText(title,text){
+  const url=location.href.split("#")[0];
+  if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text+"\n"+url).then(()=>toast("লেখা কপি হয়েছে — Facebook/WhatsApp-এ পেস্ট করুন")).catch(()=>toast("লিংক কপি করে পাঠান: "+url));}
+  else toast("Share করা যাচ্ছে না, লিংক কপি করে পাঠান");
+}
+function shareApp(){shareText("blood.lagbe","🩸 জরুরি রক্তদাতা খুঁজুন অথবা ডোনার হোন — blood.lagbe");}
+function shareRequest(id){
+  const q=requests[id];if(!q)return;
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long"}):"";
+  shareText("জরুরি রক্ত লাগবে","🚨 জরুরি "+q.group+" রক্ত লাগবে ("+q.bags+" ব্যাগ)\n🏥 "+q.hospital+", "+[q.upazila,q.district].filter(Boolean).join(", ")
+    +(dateTxt?"\n📅 "+dateTxt:"")+"\n📞 যোগাযোগ: "+q.contactName+" "+q.contactMobile+"\nরক্তদাতা খুঁজুন: blood.lagbe");
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+function installApp(){
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(()=>deferredInstall=null);}
+  else toast("Chrome মেনু (⋮) → Add to Home screen চাপুন");
+}
+/* ===== admin ===== */
+function adminLogin(){
+  showMsg("aErr","");
+  if(DEMO)return showMsg("aErr","ডেমো মোডে login হবে না। Firebase setup শেষ হলে login চলবে।");
+  const email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
+  if(!email||!pass)return showMsg("aErr","Email আর Password দিন।");
+  $("aBtn").disabled=true;
+  auth.signInWithEmailAndPassword(email,pass)
+    .catch(()=>showMsg("aErr","Login হয়নি — Email/Password ঠিক আছে কিনা দেখুন।"))
+    .finally(()=>$("aBtn").disabled=false);
+}
+function adminLogout(){if(DEMO){isAdmin=false;renderAdmin();return;}if(auth)auth.signOut();}
+function demoAdmin(){if(!DEMO)return;isAdmin=true;renderAdmin();toast("ডেমো Admin Panel 🛡️");}
+function renderAdmin(){
+  $("adminLoginCard").style.display=isAdmin?"none":"block";
+  $("adminPanel").style.display=isAdmin?"block":"none";
+  if(!isAdmin)return;
+  if($("driveUrl")&&document.activeElement!==$("driveUrl"))$("driveUrl").value=getDriveEndpoint();
+  $("adminStats").textContent="মোট ডোনার "+toBnNum(Object.keys(donors).length)+" জন • অনুরোধ "+toBnNum(Object.keys(requests).length)+"টি • কো-অর্ডিনেটর "+toBnNum(Object.keys(coordinators).length)+" জন • আবেদন "+toBnNum(Object.keys(coordApps).length)+"টি • স্বেচ্ছাসেবী "+toBnNum(Object.keys(volunteers).length)+" জন • জরুরি নম্বর "+toBnNum(Object.keys(emergencyContacts).length)+"টি • অভিযোগ/পরামর্শ "+toBnNum(Object.keys(feedbacks).length)+"টি";
+  renderAdminEmergency();
+  const al=Object.keys(coordApps).map(id=>[id,coordApps[id]]).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+  $("adminCoordApps").innerHTML=al.length?al.map(x=>{
+    const a=x[1];
+    return '<div class="donor"><div class="avatar">'+esc(String(a.name||"?").charAt(0))+'</div><div class="info">'
+      +'<div class="name">'+esc(a.name)+'</div><div class="place">📱 '+esc(a.mobile)+' • 📍 '+esc([a.upazila,a.district,a.area].filter(Boolean).join(", "))+'</div>'
+      +(a.note?'<div class="place">'+esc(a.note)+'</div>':"")
+      +'<div class="actions"><a class="act small call" href="tel:+88'+esc(a.mobile)+'">📞 কল</a>'
+      +'<button class="act small done" onclick="adminApproveCoordinator(\''+x[0]+'\')">✅ অনুমোদন করুন</button>'
+      +'<button class="act small del" onclick="adminRejectCoordinator(\''+x[0]+'\')">❌ বাতিল</button></div></div></div>';
+  }).join(""):'<div class="empty">কোনো আবেদন নেই।</div>';
+  const cl=Object.keys(coordinators).map(id=>[id,coordinators[id]])
+    .sort((a,b)=>String(a[1].district).localeCompare(String(b[1].district),"bn"));
+  $("adminCoordinators").innerHTML=cl.length?cl.map(x=>coordinatorCard(x[0],x[1],true)).join(""):'<div class="empty">কোনো কো-অর্ডিনেটর নেই।</div>';
+  renderAdminVolunteers();
+  const dl=Object.keys(donors).map(id=>[id,donors[id]]).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),"bn"));
+  $("adminDonors").innerHTML=dl.length?dl.map(x=>{
+    const d=x[1];
+    return '<div class="donor"><div class="badge-group">'+esc(d.group)+'</div><div class="info">'
+      +'<div class="name">'+esc(d.name)+'</div><div class="place">📱 '+esc(d.mobile)+' • 📍 '+esc([d.upazila,d.district].filter(Boolean).join(", "))+'</div>'
+      +'<span class="ready '+readyInfo(d).cls+'">'+esc(readyInfo(d).txt)+'</span>'
+      +'<div class="actions"><button class="act small done" onclick="adminEditDonor(\''+x[0]+'\')">✏️ Edit</button>'
+      +'<button class="act small del" onclick="adminDeleteDonor(\''+x[0]+'\')">🗑️ Delete</button></div></div></div>';
+  }).join(""):'<div class="empty">কোনো ডোনার নেই।</div>';
+  const rl=sortedRequests();
+  $("adminRequests").innerHTML=rl.length?rl.map(r=>requestCard(r[0],r[1],true)).join(""):'<div class="empty">কোনো অনুরোধ নেই।</div>';
+  const fl=Object.keys(feedbacks).map(id=>[id,feedbacks[id]]).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+  $("adminFeedback").innerHTML=fl.length?fl.map(x=>{
+    const f=x[1];
+    return '<div class="donor"><div class="info"><div class="name">'+esc(f.type||"")+' — '+esc(f.name||"নাম নেই")+'</div>'
+      +'<div class="place">📱 '+esc(f.mobile||"")+'</div><div style="white-space:pre-wrap;margin-top:6px">'+esc(f.message)+'</div>'
+      +'<div class="actions"><button class="act small del" onclick="adminDeleteFeedback(\''+x[0]+'\')">🗑️ Delete</button></div></div></div>';
+  }).join(""):'<div class="empty">কোনো অভিযোগ/পরামর্শ নেই।</div>';
+}
+function adminEditDonor(id){
+  editDonorId=id;const d=donors[id];
+  $("eName").value=d.name||"";$("eMobile").value=d.mobile||"";$("eGroup").value=d.group||"";
+  $("eDistrict").value=d.district||"";$("eUpazila").value=d.upazila||"";$("eArea").value=d.area||"";
+  $("eLast").value=d.lastDonation||"";$("eAvail").checked=d.available!==false;
+  $("adminEditCard").style.display="block";
+  $("adminEditCard").scrollIntoView({behavior:"smooth"});
+}
+function saveAdminEdit(){
+  if(!editDonorId)return;
+  const mobile=normMobile($("eMobile").value);
+  if(!validMobile(mobile))return toast("সঠিক মোবাইল নম্বর দিন");
+  const upd={name:$("eName").value.trim(),mobile:mobile,group:$("eGroup").value,district:$("eDistrict").value,
+    upazila:$("eUpazila").value.trim(),area:$("eArea").value.trim(),lastDonation:$("eLast").value,
+    neverDonated:!$("eLast").value,available:$("eAvail").checked};
+  const done=()=>{$("adminEditCard").style.display="none";toast("Save হয়েছে ✅");};
+  if(DEMO){Object.assign(donors[editDonorId],upd);renderAll();done();}
+  else db.ref("donors/"+editDonorId).update(upd).then(done).catch(()=>toast("Save হয়নি"));
+}
+function adminDeleteDonor(id){
+  if(!confirm("এই ডোনার delete করবেন?"))return;
+  if(DEMO){delete donors[id];renderAll();}
+  else db.ref("donors/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+function adminRequestDone(id){
+  if(DEMO){requests[id].status="done";renderAll();}
+  else db.ref("requests/"+id).update({status:"done"}).catch(()=>toast("হয়নি"));
+}
+function adminRequestDelete(id){
+  if(!confirm("এই অনুরোধ delete করবেন?"))return;
+  if(DEMO){delete requests[id];renderAll();}
+  else db.ref("requests/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+
+function adminApproveCoordinator(id){
+  const a=coordApps[id];if(!a)return;
+  const data={name:a.name,mobile:a.mobile,district:a.district,upazila:a.upazila,area:a.area||"",note:"",memberId:a.memberId||newMemberId(),createdAt:Date.now()};
+  if(a.photoUrl){data.photoUrl=a.photoUrl;data.photoId=a.photoId||"";}
+  const done=()=>toast("কো-অর্ডিনেটর অনুমোদন হয়েছে ✅");
+  if(DEMO){coordinators["demo"+Date.now()]=data;delete coordApps[id];renderAll();done();}
+  else db.ref("coordinators").push(data)
+    .then(()=>db.ref("coordinatorApplications/"+id).remove()).then(done)
+    .catch(()=>toast("অনুমোদন হয়নি"));
+}
+function adminRejectCoordinator(id){
+  if(!confirm("এই আবেদন বাতিল করবেন?"))return;
+  if(DEMO){delete coordApps[id];renderAll();}
+  else db.ref("coordinatorApplications/"+id).remove().catch(()=>toast("বাতিল হয়নি"));
+}
+function adminEditCoordinator(id){
+  editCoordId=id;const c=coordinators[id];
+  $("acName").value=c.name||"";$("acMobile").value=c.mobile||"";$("acDistrict").value=c.district||"";
+  $("acUpazila").value=c.upazila||"";$("acArea").value=c.area||"";
+  $("acName").scrollIntoView({behavior:"smooth"});
+}
+function clearCoordForm(){
+  editCoordId=null;
+  ["acName","acMobile","acUpazila","acArea"].forEach(id=>$(id).value="");
+  $("acDistrict").value="";showMsg("acErr","");showMsg("acOk","");
+}
+function saveCoordinator(){
+  showMsg("acErr","");showMsg("acOk","");
+  const name=$("acName").value.trim(),mobile=normMobile($("acMobile").value);
+  const district=$("acDistrict").value,upazila=$("acUpazila").value.trim();
+  if(!name)return showMsg("acErr","নাম লিখুন।");
+  if(!validMobile(mobile))return showMsg("acErr","সঠিক মোবাইল নম্বর দিন।");
+  if(!district)return showMsg("acErr","জেলা বাছুন।");
+  if(!upazila)return showMsg("acErr","উপজেলা লিখুন।");
+  const oldC=editCoordId?coordinators[editCoordId]:null;
+  const data={name:name,mobile:mobile,district:district,upazila:upazila,area:$("acArea").value.trim(),
+    note:oldC?(oldC.note||""):"",memberId:oldC?(oldC.memberId||memberIdFor(editCoordId,oldC)):newMemberId(),
+    createdAt:oldC?(oldC.createdAt||Date.now()):Date.now()};
+  if(oldC&&oldC.photoUrl){data.photoUrl=oldC.photoUrl;data.photoId=oldC.photoId||"";}
+  const done=()=>{showMsg("acOk","✅ Save হয়েছে।");toast("Save হয়েছে ✅");clearCoordForm();};
+  if(DEMO){
+    if(editCoordId)coordinators[editCoordId]=data;else coordinators["demo"+Date.now()]=data;
+    renderAll();done();
+  }else if(editCoordId)db.ref("coordinators/"+editCoordId).set(data).then(done).catch(()=>showMsg("acErr","Save হয়নি।"));
+  else db.ref("coordinators").push(data).then(done).catch(()=>showMsg("acErr","Save হয়নি।"));
+}
+function adminDeleteCoordinator(id){
+  if(!confirm("এই কো-অর্ডিনেটর delete করবেন?"))return;
+  if(DEMO){delete coordinators[id];renderAll();}
+  else db.ref("coordinators/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+function renderAdminVolunteers(){
+  const box=$("adminVolunteers");if(!box)return;
+  const dist=$("avDistrict")?$("avDistrict").value:"", upa=$("avUpazila")?$("avUpazila").value.trim():"";
+  let list=Object.keys(volunteers).map(id=>[id,volunteers[id]]);
+  if(dist)list=list.filter(x=>x[1].district===dist);
+  if(upa)list=list.filter(x=>((x[1].upazila||"")+" "+(x[1].area||"")).indexOf(upa)>=0);
+  list.sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+  box.innerHTML='<p class="muted">'+toBnNum(list.length)+' জন স্বেচ্ছাসেবী</p>'
+    +(list.length?list.map(x=>{
+      const v=x[1];
+      return '<div class="donor"><div class="avatar" style="background:linear-gradient(145deg,#128a43,#1fbf5f)">'+esc(String(v.name||"?").charAt(0))+'</div><div class="info">'
+        +'<div class="name">'+esc(v.name)+'</div><div class="place">📱 '+esc(v.mobile)+' • 📍 '+esc([v.upazila,v.district,v.area].filter(Boolean).join(", "))+'</div>'
+        +'<div class="place">🙋 '+esc(v.works||"")+'</div>'
+        +(v.time?'<div class="place">🕐 '+esc(v.time)+'</div>':"")
+        +(v.note?'<div class="place">'+esc(v.note)+'</div>':"")
+        +'<div class="actions"><a class="act call" href="tel:+88'+esc(v.mobile)+'">📞 কল করুন</a>'
+        +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(v.mobile)+'">💬 WhatsApp</a></div>'
+        +'<div class="actions"><button class="act small del" onclick="adminDeleteVolunteer(\''+x[0]+'\')">🗑️ Delete</button></div></div></div>';
+    }).join(""):'<div class="empty">কোনো স্বেচ্ছাসেবী নেই।</div>');
+}
+function adminDeleteVolunteer(id){
+  if(!confirm("এই স্বেচ্ছাসেবী delete করবেন?"))return;
+  if(DEMO){delete volunteers[id];renderAll();}
+  else db.ref("volunteers/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+function adminDeleteFeedback(id){
+  if(DEMO){delete feedbacks[id];renderAll();}
+  else db.ref("feedback/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+
+/* ===== CSV import (purono Sheet theke) ===== */
+function parseCsv(text){
+  const rows=[];let row=[],cell="",inQ=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(inQ){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else inQ=false;}else cell+=c;}
+    else if(c==='"')inQ=true;
+    else if(c===","){row.push(cell);cell="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);cell="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[];}
+    else cell+=c;
+  }
+  row.push(cell);if(row.some(x=>x.trim()!==""))rows.push(row);
+  return rows;
+}
+function csvDate(v){
+  v=toEnDigits(String(v||"").trim());if(!v)return "";
+  let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0");
+  m=v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m){let a=+m[1],b=+m[2];if(a>12&&b<=12)return m[3]+"-"+String(b).padStart(2,"0")+"-"+String(a).padStart(2,"0");
+    return m[3]+"-"+String(a).padStart(2,"0")+"-"+String(b).padStart(2,"0");}
+  const d=new Date(v);return isNaN(d)?"":d.toISOString().slice(0,10);
+}
+function csvDistrict(v){
+  v=String(v||"").trim();if(!v)return "";
+  if(DISTRICTS.some(d=>d[1]===v))return v;
+  return DISTRICT_EN2BN[v.toLowerCase()]||v;
+}
+function csvGroup(v){
+  v=toEnDigits(String(v||"").trim().toUpperCase().replace(/\s+/g,"").replace("POSITIVE","+").replace("NEGATIVE","-").replace("VE",""));
+  return GROUPS.indexOf(v)>=0?v:"";
+}
+function previewCsv(ev){
+  showMsg("csvErr","");showMsg("csvInfo","");$("csvBtn").style.display="none";csvRows=null;
+  const file=ev.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const rows=parseCsv(String(reader.result));
+      if(rows.length<2)return showMsg("csvErr","CSV-তে ডাটা পাওয়া যায়নি।");
+      const head=rows[0].map(h=>String(h).trim().toLowerCase());
+      const find=keys=>{for(const k of keys){const i=head.findIndex(h=>h.indexOf(k)>=0);if(i>=0)return i;}return -1;};
+      const ci={name:find(["name","নাম"]),mobile:find(["mobile","phone","মোবাইল","number"]),
+        group:find(["blood","group","গ্রুপ"]),gender:find(["gender","লিঙ্গ"]),
+        district:find(["district","জেলা"]),upazila:find(["upozella","upazila","উপজেলা"]),
+        last:find(["last","donation","তারিখ","date"]),area:find(["area","address","এলাকা","ঠিকানা"])};
+      if(ci.name<0||ci.mobile<0||ci.group<0)
+        return showMsg("csvErr","CSV-তে নাম/মোবাইল/গ্রুপ কলাম পাওয়া যায়নি। Sheet-এর প্রথম সারিতে Name, Mobile, Blood Group আছে কিনা দেখুন।");
+      const existing=new Set(Object.values(donors).map(d=>normMobile(d.mobile)));
+      const seen=new Set();const out=[];let dup=0,bad=0;
+      rows.slice(1).forEach(r=>{
+        const mobile=normMobile(r[ci.mobile]||""),group=csvGroup(r[ci.group]),name=String(r[ci.name]||"").trim();
+        if(!name||!validMobile(mobile)||!group){bad++;return;}
+        if(existing.has(mobile)||seen.has(mobile)){dup++;return;}
+        seen.add(mobile);
+        const last=ci.last>=0?csvDate(r[ci.last]):"";
+        let gender=ci.gender>=0?String(r[ci.gender]||"").trim():"";
+        if(/female|মহিলা/i.test(gender))gender="মহিলা";else if(/male|পুরুষ/i.test(gender))gender="পুরুষ";
+        out.push({name:name,mobile:mobile,group:group,gender:gender,
+          district:ci.district>=0?csvDistrict(r[ci.district]):"",
+          upazila:ci.upazila>=0?String(r[ci.upazila]||"").trim():"",
+          area:ci.area>=0?String(r[ci.area]||"").trim():"",
+          lastDonation:last,neverDonated:!last,available:true,memberId:newMemberId(),createdAt:Date.now()});
+      });
+      csvRows=out;
+      showMsg("csvInfo","মোট "+toBnNum(rows.length-1)+" সারি • Import হবে "+toBnNum(out.length)+" জন"
+        +(dup?" • ডুপ্লিকেট বাদ "+toBnNum(dup):"")+(bad?" • ভুল/অসম্পূর্ণ বাদ "+toBnNum(bad):""));
+      if(out.length)$("csvBtn").style.display="block";
+    }catch(e){showMsg("csvErr","CSV পড়া যায়নি — ফাইলটা ঠিক আছে কিনা দেখুন।");}
+  };
+  reader.readAsText(file);
+}
+function importCsv(){
+  if(!csvRows||!csvRows.length)return;
+  $("csvBtn").disabled=true;let done=0,fail=0;
+  const total=csvRows.length;
+  csvRows.forEach(d=>{
+    saveRecord("donors",d).then(()=>{done++;}).catch(()=>{fail++;})
+    .finally(()=>{if(done+fail===total){
+      showMsg("csvInfo","✅ Import শেষ: "+toBnNum(done)+" জন যোগ হয়েছে"+(fail?" • "+toBnNum(fail)+" জন হয়নি":""));
+      $("csvBtn").style.display="none";$("csvBtn").disabled=false;csvRows=null;renderAll();
+    }});
+  });
+}
+
+/* ===== v2.4: dark mode ===== */
+function isDark(){return document.documentElement.getAttribute("data-theme")==="dark";}
+function applyThemeUI(){
+  const dark=isDark();
+  const icon=dark?"☀️":"🌙";
+  if($("themeBtn"))$("themeBtn").textContent=icon;
+  if($("themeTileIc"))$("themeTileIc").textContent=icon;
+  if($("themeMenuIc"))$("themeMenuIc").textContent=icon;
+  if($("themeMenuLab"))$("themeMenuLab").textContent=dark?"লাইট মোড চালু করুন":"ডার্ক মোড চালু করুন";
+  const meta=$("themeColorMeta");if(meta)meta.setAttribute("content",dark?"#170a0e":"#c8102e");
+}
+function toggleTheme(){
+  const dark=!isDark();
+  if(dark)document.documentElement.setAttribute("data-theme","dark");
+  else document.documentElement.removeAttribute("data-theme");
+  try{localStorage.setItem("blTheme",dark?"dark":"light");}catch(e){}
+  applyThemeUI();
+  toast(dark?"ডার্ক মোড চালু 🌙":"লাইট মোড চালু ☀️");
+}
+
+/* ===== v2.4: joruri button -> coordinator quick list ===== */
+function renderEmergencyCoords(){
+  const box=$("emergencyCoordList");if(!box)return;
+  const dist=$("eCoordDistrict")?$("eCoordDistrict").value:"";
+  let list=Object.keys(coordinators).map(id=>[id,coordinators[id]]);
+  if(dist)list=list.filter(x=>x[1].district===dist);
+  list.sort((a,b)=>String(a[1].district).localeCompare(String(b[1].district),"bn")||String(a[1].upazila).localeCompare(String(b[1].upazila),"bn"));
+  box.innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর'+(dist?" — "+esc(dist):" — সারা বাংলাদেশ")+'</p>'
+    +(list.length?list.map(x=>coordinatorCard(x[0],x[1],false)).join("")
+      :'<div class="card empty"><span class="eic">🧑‍🤝‍🧑</span>এই জেলায় এখনো কোনো কো-অর্ডিনেটর নেই।<br>উপরে অনুরোধ পোস্ট করুন, বা 999-এ কল করুন।</div>');
+}
+
+/* ===== v2.4: request match (exact group, ready only) ===== */
+function requestById(id){
+  if(requests[id])return requests[id];
+  if(lastPostedRequest&&lastPostedRequest.id===id)return lastPostedRequest.data;
+  return null;
+}
+function matchedDonors(q){
+  const score=d=>{
+    let sc=0;
+    if(d.district===q.district)sc+=2;
+    if(q.upazila&&d.upazila&&String(d.upazila).indexOf(q.upazila)>=0)sc+=1;
+    return sc;
+  };
+  return Object.keys(donors).map(id=>[id,donors[id]])
+    .filter(x=>x[1].group===q.group&&readyInfo(x[1]).ready&&normMobile(x[1].mobile)!==normMobile(q.contactMobile))
+    .sort((a,b)=>(score(b[1])-score(a[1]))||String(a[1].name).localeCompare(String(b[1].name),"bn"))
+    .map(x=>({id:x[0],d:x[1],score:score(x[1])}));
+}
+function matchWaText(q){
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+  return "আসসালামু আলাইকুম, জরুরি "+q.group+" রক্ত লাগবে ("+toBnNum(q.bags||1)+" ব্যাগ)।\n"
+    +"🏥 হাসপাতাল: "+q.hospital+"\n"
+    +"📍 এলাকা: "+[q.upazila,q.district].filter(Boolean).join(", ")+"\n"
+    +(dateTxt?"📅 তারিখ: "+dateTxt+"\n":"")
+    +"📞 যোগাযোগ: "+q.contactName+" "+q.contactMobile+"\n"
+    +"আপনি কি রক্ত দিতে পারবেন? — blood.lagbe";
+}
+function matchCard(m,q){
+  const d=m.d,place=[d.upazila,d.district,d.area].filter(Boolean).join(", ");
+  const thumb=d.photoUrl?'<img class="thumb" src="'+esc(d.photoUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="badge-group">'+esc(d.group)+'</div>';
+  const tag=m.score>=2?'<span class="match-tag">📍 একই জেলার ডোনার</span>':'<span class="match-tag far">📍 অন্য জেলার ডোনার</span>';
+  return '<div class="donor">'+thumb+'<div class="info">'
+    +'<div class="name-row"><span class="name">'+esc(d.name)+'</span><span class="ready yes" style="margin-top:0">'+esc(d.group)+'</span></div>'
+    +'<div class="place">📍 '+esc(place)+'</div>'+tag
+    +'<div class="actions"><a class="act call" href="tel:+88'+esc(d.mobile)+'">📞 কল করুন</a>'
+    +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(d.mobile)+'?text='+encodeURIComponent(matchWaText(q))+'">💬 WhatsApp</a>'
+    +'<button class="act idcard" onclick="openIdCard(\'donor\',\''+m.id+'\')">🪪 ID কার্ড</button></div>'
+    +'</div></div>';
+}
+function openMatch(id){
+  const q=requestById(id);
+  if(!q){toast("অনুরোধটা পাওয়া যায়নি");return;}
+  const matches=matchedDonors(q);
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+  $("matchBox").innerHTML=
+    '<div class="match-head"><h2>🚨 '+esc(q.group)+' রক্ত লাগবে — '+toBnNum(q.bags||1)+' ব্যাগ</h2>'
+    +'<p>🏥 '+esc(q.hospital)+' • 📍 '+esc([q.upazila,q.district].filter(Boolean).join(", "))
+    +(dateTxt?' • 📅 '+esc(dateTxt):'')+'<br>📞 যোগাযোগ: '+esc(q.contactName)+' '+esc(q.contactMobile)+'</p>'
+    +'<div class="actions"><button class="act poster" onclick="openPoster(\''+id+'\')">🖼️ পোস্টার বানান</button>'
+    +'<button class="act share" onclick="shareRequest(\''+id+'\')">📤 Share করুন</button></div></div>'
+    +'<p class="muted" style="margin:2px 4px 10px">🎯 '+esc(q.group)+' গ্রুপের প্রস্তুত ডোনার পাওয়া গেছে '+toBnNum(matches.length)+' জন (একই জেলার ডোনার আগে)</p>'
+    +(matches.length?matches.map(m=>matchCard(m,q)).join("")
+      :'<div class="card empty"><span class="eic">🩸</span>এখন এই গ্রুপের প্রস্তুত ডোনার পাওয়া যায়নি।<br>পোস্টার বানিয়ে Facebook / WhatsApp-এ Share করুন, এলাকার কো-অর্ডিনেটরকে কল করুন।<br><br><button class="big-btn" onclick="openPoster(\''+id+'\')">🖼️ পোস্টার বানান</button><button class="big-btn ghost" onclick="go(\'emergency\')">🚨 কো-অর্ডিনেটর / 999</button></div>');
+  go("match");
+}
+
+/* ===== v2.4: share poster (canvas 1080x1350) ===== */
+function posterFit(x,text,maxW,weight,startSize){
+  let size=startSize;
+  x.font=weight+" "+size+"px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
+  while(x.measureText(text).width>maxW&&size>26){size-=4;x.font=weight+" "+size+"px 'Noto Sans Bengali','Hind Siliguri',sans-serif";}
+  return size;
+}
+function posterWrap(x,text,cx,y,maxW,lineH,weight,size){
+  x.font=weight+" "+size+"px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
+  const words=String(text||"").split(/\s+/);let line="",yy=y;
+  words.forEach(w=>{
+    const test=line?line+" "+w:w;
+    if(x.measureText(test).width>maxW&&line){x.fillText(line,cx,yy);line=w;yy+=lineH;}
+    else line=test;
+  });
+  if(line)x.fillText(line,cx,yy);
+  return yy+lineH;
+}
+function drawPosterCanvas(q){
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  const g=x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#7a0a1e");g.addColorStop(.52,"#c8102e");g.addColorStop(.84,"#e63946");g.addColorStop(1,"#f0762e");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="rgba(255,255,255,.12)";
+  x.beginPath();x.arc(W-60,-80,300,0,7);x.fill();
+  x.beginPath();x.arc(40,H+40,260,0,7);x.fill();
+  x.textAlign="center";x.fillStyle="#fff";
+  /* blood drop */
+  x.save();x.translate(W/2,196);
+  x.beginPath();x.moveTo(0,-92);
+  x.bezierCurveTo(58,-18,86,28,86,72);x.bezierCurveTo(86,128,48,164,0,164);
+  x.bezierCurveTo(-48,164,-86,128,-86,72);x.bezierCurveTo(-86,28,-58,-18,0,-92);
+  x.fillStyle="#fff";x.fill();
+  x.fillStyle="#c8102e";x.font="800 74px 'Noto Sans Bengali',sans-serif";
+  x.fillText(q.group,0,118);x.restore();
+  x.fillStyle="#fff";
+  x.font="800 92px 'Noto Sans Bengali','Hind Siliguri',sans-serif";
+  x.fillText("জরুরি রক্ত লাগবে",W/2,470);
+  x.font="700 44px 'Noto Sans Bengali',sans-serif";
+  x.fillText(q.group+" গ্রুপ • "+toBnNum(q.bags||1)+" ব্যাগ",W/2,540);
+  /* white card */
+  const cy=596,cx0=70,cw=W-140,ch=470,r=44;
+  x.fillStyle="rgba(255,255,255,.97)";
+  x.beginPath();
+  x.moveTo(cx0+r,cy);x.arcTo(cx0+cw,cy,cx0+cw,cy+ch,r);x.arcTo(cx0+cw,cy+ch,cx0,cy+ch,r);
+  x.arcTo(cx0,cy+ch,cx0,cy,r);x.arcTo(cx0,cy,cx0+cw,cy,r);x.closePath();x.fill();
+  x.fillStyle="#2b2b2b";
+  let y=cy+88;
+  x.font="700 34px 'Noto Sans Bengali',sans-serif";x.fillStyle="#a33";
+  x.fillText("🏥 হাসপাতাল",W/2,y);y+=58;
+  x.fillStyle="#2b2b2b";
+  y=posterWrap(x,q.hospital,W/2,y,cw-110,58,"800",46);
+  x.font="700 34px 'Noto Sans Bengali',sans-serif";x.fillStyle="#a33";
+  x.fillText("📍 এলাকা",W/2,y+14);y+=72;
+  x.fillStyle="#2b2b2b";
+  posterFit(x,[q.upazila,q.district].filter(Boolean).join(", "),cw-110,"800",46);
+  x.fillText([q.upazila,q.district].filter(Boolean).join(", "),W/2,y);y+=66;
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long",year:"numeric"}):"";
+  if(dateTxt){x.font="700 40px 'Noto Sans Bengali',sans-serif";x.fillText("📅 "+dateTxt,W/2,y);y+=20;}
+  /* contact */
+  x.fillStyle="#fff";
+  x.font="700 40px 'Noto Sans Bengali',sans-serif";
+  x.fillText("যোগাযোগ: "+(q.contactName||""),W/2,1148);
+  x.font="800 84px 'Noto Sans Bengali',sans-serif";
+  x.fillText(toBnNum(q.contactMobile||""),W/2,1244);
+  x.font="700 32px 'Noto Sans Bengali',sans-serif";
+  x.fillText("🩸 blood.lagbe • সারা বাংলাদেশের রক্তদাতা",W/2,1306);
+  x.font="400 25px 'Noto Sans Bengali',sans-serif";x.globalAlpha=.92;
+  x.fillText("Developer & Founder: MOHAMMED JESMUL HASAN",W/2,1340);
+  x.globalAlpha=1;
+  return cv;
+}
+function posterCaption(q){
+  const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long"}):"";
+  return "🚨 জরুরি "+q.group+" রক্ত লাগবে ("+toBnNum(q.bags||1)+" ব্যাগ)\n🏥 "+q.hospital+", "+[q.upazila,q.district].filter(Boolean).join(", ")
+    +(dateTxt?"\n📅 "+dateTxt:"")+"\n📞 যোগাযোগ: "+q.contactName+" "+q.contactMobile+"\nরক্তদাতা খুঁজুন: blood.lagbe";
+}
+function openPoster(id){
+  const q=requestById(id);
+  if(!q){toast("অনুরোধটা পাওয়া যায়নি");return;}
+  const cv=drawPosterCanvas(q);
+  currentPoster={id:id,q:q,canvas:cv};
+  window.__lastPoster={w:cv.width,h:cv.height};
+  $("posterImg").src=cv.toDataURL("image/png");
+  $("posterOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closePoster(){$("posterOverlay").classList.remove("open");document.body.style.overflow="";}
+function downloadPoster(){
+  if(!currentPoster)return;
+  const a=document.createElement("a");
+  a.href=currentPoster.canvas.toDataURL("image/png");
+  a.download="blood-lagbe-poster-"+currentPoster.q.group.replace("+","pos").replace("-","neg")+".png";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("পোস্টার Download হয়েছে ⬇️");
+}
+function sharePoster(){
+  if(!currentPoster)return;
+  const q=currentPoster.q,text=posterCaption(q);
+  const fallback=()=>{
+    downloadPoster();
+    if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast("পোস্টার Download হয়েছে, লেখা কপি হয়েছে — Facebook-এ পেস্ট করুন"));
+    else toast("পোস্টার Download হয়েছে — Facebook-এ আপলোড করুন");
+  };
+  const cv=currentPoster.canvas;
+  if(cv.toBlob&&navigator.share&&navigator.canShare){
+    cv.toBlob(blob=>{
+      if(!blob)return fallback();
+      const file=new File([blob],"blood-lagbe-poster.png",{type:"image/png"});
+      if(navigator.canShare({files:[file]}))
+        navigator.share({title:"জরুরি রক্ত লাগবে",text:text,files:[file]}).catch(()=>{});
+      else fallback();
+    },"image/png");
+  }else fallback();
+}
+
+/* ===== v2.4: joruri number — sara Bangladesh ===== */
+const EMERGENCY_NATIONAL=[
+  ["999","জাতীয় জরুরি সেবা","পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স — ২৪ ঘণ্টা ফ্রি","জরুরি","🚨"],
+  ["102","ফায়ার সার্ভিস ও সিভিল ডিফেন্স","আগুন লাগলে বা উদ্ধার লাগলে কল করুন","জরুরি","🚒"],
+  ["16263","স্বাস্থ্য বাতায়ন","২৪ ঘণ্টা ডাক্তারি পরামর্শ","স্বাস্থ্য","🩺"],
+  ["333","সরকারি তথ্য ও সেবা","সরকারি সেবা সম্পর্কে তথ্য ও অভিযোগ","সরকারি","🏛️"],
+  ["109","নারী ও শিশু নির্যাতন প্রতিরোধ হেল্পলাইন","নারী ও শিশু নির্যাতনের ক্ষেত্রে সাহায্য","নিরাপত্তা","🛡️"],
+  ["1098","শিশু হেল্পলাইন","শিশুদের জন্য জরুরি সাহায্য","নিরাপত্তা","🧒"],
+  ["106","দুদক হেল্পলাইন","দুর্নীতি দমন কমিশন","সরকারি","⚖️"],
+  ["1090","দুর্যোগের আগাম সতর্কবার্তা","বন্যা, ঘূর্ণিঝড়সহ দুর্যোগের সতর্কবার্তা","দুর্যোগ","🌪️"],
+  ["16111","বাংলাদেশ কোস্ট গার্ড","উপকূল ও নদী এলাকায় জরুরি সাহায্য","নিরাপত্তা","⚓"],
+  ["01320-222222","ট্যুরিস্ট পুলিশ","পর্যটকদের নিরাপত্তা ও সাহায্য","নিরাপত্তা","👮"],
+  ["16699","সরকারি আইনি সহায়তা","ফ্রি আইনি পরামর্শ ও সহায়তা","সরকারি","📜"]
+];
+const EMERGENCY_CATS=["সব","জরুরি","স্বাস্থ্য","নিরাপত্তা","সরকারি","দুর্যোগ"];
+const CONTACT_CAT_LABEL={hospital:"🏥 হাসপাতাল",ambulance:"🚑 অ্যাম্বুলেন্স",emergency:"🚨 জরুরি সেবা",other:"☎️ অন্যান্য"};
+function telHref(number){return "tel:"+String(number||"").replace(/[^0-9+]/g,"");}
+function numberCard(icon,name,desc,cat,number){
+  return '<div class="num-card"><div class="nic">'+icon+'</div><div class="ninfo">'
+    +'<div class="nname">'+esc(name)+'</div>'
+    +(desc?'<div class="ndesc">'+esc(desc)+'</div>':"")
+    +(cat?'<span class="ncat">'+esc(cat)+'</span>':"")
+    +'</div><a class="num-call" href="'+telHref(number)+'"><span class="nnum">'+esc(toBnNum(number))+'</span><small>📞 কল করুন</small></a></div>';
+}
+function renderEmergencyNumbers(){
+  const natBox=$("nationalNumbers");if(!natBox)return;
+  const catsBox=$("numCats");
+  if(catsBox&&!catsBox.children.length){
+    catsBox.innerHTML=EMERGENCY_CATS.map(c=>'<button type="button" data-cat="'+c+'" onclick="pickNumCat(\''+c+'\')">'+c+'</button>').join("");
+  }
+  if(catsBox)catsBox.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b.dataset.cat===numCat));
+  const q=($("numSearch")?$("numSearch").value:"").trim();
+  const qEn=toEnDigits(q);
+  const matchQ=(name,number,desc)=>!q||name.indexOf(q)>=0||(desc||"").indexOf(q)>=0||String(number).indexOf(qEn)>=0;
+  const nat=EMERGENCY_NATIONAL.filter(n=>(numCat==="সব"||n[3]===numCat)&&matchQ(n[1],n[0],n[2]));
+  natBox.innerHTML='<p class="muted" style="margin:2px 4px 10px">🇧🇩 জাতীয় জরুরি নম্বর ('+toBnNum(nat.length)+'টি) — ট্যাপ করলেই কল হবে</p>'
+    +(nat.length?nat.map(n=>numberCard(n[4],n[1],n[2],n[3],n[0])).join("")
+      :'<div class="card empty">এই খোঁজে কোনো নম্বর পাওয়া যায়নি।</div>');
+  const dist=$("enDistrict")?$("enDistrict").value:"";
+  let local=Object.keys(emergencyContacts).map(id=>[id,emergencyContacts[id]]);
+  if(dist)local=local.filter(x=>!x[1].district||x[1].district===dist);
+  local=local.filter(x=>matchQ(x[1].name||"",x[1].number||"",x[1].note||""));
+  local.sort((a,b)=>String(a[1].district||"").localeCompare(String(b[1].district||""),"bn")||String(a[1].name).localeCompare(String(b[1].name),"bn"));
+  const localBox=$("localNumbers");
+  if(localBox)localBox.innerHTML=local.length?local.map(x=>{
+      const c=x[1];
+      const desc=[c.upazila,c.district,c.note].filter(Boolean).join(" • ");
+      const icon=c.category==="ambulance"?"🚑":c.category==="hospital"?"🏥":c.category==="emergency"?"🚨":"☎️";
+      return numberCard(icon,c.name,desc,CONTACT_CAT_LABEL[c.category]||"☎️ অন্যান্য",c.number);
+    }).join("")
+    :'<div class="empty">এখনো এলাকার হাসপাতাল/অ্যাম্বুলেন্স নম্বর যোগ হয়নি।<br>অ্যাম্বুলেন্স লাগলে <b>999</b>-এ কল করুন।</div>';
+}
+function pickNumCat(c){numCat=c;renderEmergencyNumbers();}
+
+/* ===== v2.4: admin emergency contacts ===== */
+function renderAdminEmergency(){
+  const box=$("adminEmergency");if(!box)return;
+  const list=Object.keys(emergencyContacts).map(id=>[id,emergencyContacts[id]])
+    .sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),"bn"));
+  box.innerHTML=list.length?list.map(x=>{
+    const c=x[1];
+    return '<div class="donor"><div class="avatar" style="background:linear-gradient(145deg,#c8102e,#8f0a20)">☎️</div><div class="info">'
+      +'<div class="name">'+esc(c.name)+'</div>'
+      +'<div class="place">📞 '+esc(toBnNum(c.number))+' • '+(CONTACT_CAT_LABEL[c.category]||"")+'</div>'
+      +'<div class="place">📍 '+esc([c.upazila,c.district].filter(Boolean).join(", ")||"সারা বাংলাদেশ")+(c.note?" • "+esc(c.note):"")+'</div>'
+      +'<div class="actions"><a class="act small call" href="'+telHref(c.number)+'">📞 কল</a>'
+      +'<button class="act small done" onclick="adminEditEmergency(\''+x[0]+'\')">✏️ Edit</button>'
+      +'<button class="act small del" onclick="adminDeleteEmergency(\''+x[0]+'\')">🗑️ Delete</button></div></div></div>';
+  }).join(""):'<div class="empty">কোনো জরুরি নম্বর যোগ হয়নি।</div>';
+}
+function clearEmergencyForm(){
+  editEmergencyId=null;
+  ["aeName","aeNumber","aeUpazila","aeNote"].forEach(id=>$(id).value="");
+  $("aeDistrict").value="";$("aeCategory").value="hospital";
+  showMsg("aeErr","");showMsg("aeOk","");
+}
+function adminEditEmergency(id){
+  editEmergencyId=id;const c=emergencyContacts[id];if(!c)return;
+  $("aeName").value=c.name||"";$("aeNumber").value=c.number||"";
+  $("aeCategory").value=c.category||"hospital";$("aeDistrict").value=c.district||"";
+  $("aeUpazila").value=c.upazila||"";$("aeNote").value=c.note||"";
+  $("aeName").scrollIntoView({behavior:"smooth"});
+}
+function saveEmergencyContact(){
+  showMsg("aeErr","");showMsg("aeOk","");
+  const name=$("aeName").value.trim();
+  const number=toEnDigits($("aeNumber").value).trim().replace(/\s+/g,"");
+  if(!name)return showMsg("aeErr","নাম লিখুন।");
+  if(!/^\+?[0-9-]{3,20}$/.test(number))return showMsg("aeErr","সঠিক নম্বর দিন (শুধু সংখ্যা, যেমন 999 বা 017XXXXXXXX)।");
+  const old=editEmergencyId?emergencyContacts[editEmergencyId]:null;
+  const data={name:name,number:number,category:$("aeCategory").value,
+    district:$("aeDistrict").value,upazila:$("aeUpazila").value.trim(),
+    note:$("aeNote").value.trim(),createdAt:old?(old.createdAt||Date.now()):Date.now()};
+  const done=()=>{showMsg("aeOk","✅ Save হয়েছে। জরুরি নম্বর অপশনে সবাই দেখতে পাবে।");toast("জরুরি নম্বর Save হয়েছে ✅");clearEmergencyForm();renderAll();};
+  if(DEMO){
+    if(editEmergencyId)emergencyContacts[editEmergencyId]=data;
+    else emergencyContacts["demo"+Date.now()]=data;
+    done();
+  }else if(editEmergencyId)db.ref("emergencyContacts/"+editEmergencyId).set(data).then(done).catch(()=>showMsg("aeErr","Save হয়নি — Rules-এ emergencyContacts Publish করা আছে কিনা দেখুন।"));
+  else db.ref("emergencyContacts").push(data).then(done).catch(()=>showMsg("aeErr","Save হয়নি — Rules-এ emergencyContacts Publish করা আছে কিনা দেখুন।"));
+}
+function adminDeleteEmergency(id){
+  if(!confirm("এই জরুরি নম্বর delete করবেন?"))return;
+  if(DEMO){delete emergencyContacts[id];renderAll();}
+  else db.ref("emergencyContacts/"+id).remove().catch(()=>toast("Delete হয়নি"));
+}
+
+/* ===== sync status + init ===== */
+function setSync(){
+  const dot=$("syncDot"),txt=$("syncTxt");
+  if(DEMO){dot.className="dot";txt.textContent="ডেমো";return;}
+  if(connected&&dataLoaded){dot.className="dot green";txt.textContent="Synced ✓";}
+  else if(connected){dot.className="dot pulse";txt.textContent="লোড হচ্ছে";}
+  else{dot.className="dot red";txt.textContent="Offline";}
+}
+function init(){
+  initForms();applyThemeUI();
+  if(DEMO){
+    $("demoBanner").style.display="block";
+    $("adminDemoHint").style.display="block";
+    $("demoAdminBtn").style.display="block";
+    loadDemo();dataLoaded=true;setSync();renderAll();openDeepLink();
+    return;
+  }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.database();auth=firebase.auth();
+  }catch(e){setSync();toast("Firebase config-এ সমস্যা আছে");return;}
+  db.ref(".info/connected").on("value",s=>{connected=!!s.val();setSync();});
+  db.ref("donors").on("value",s=>{donors=s.val()||{};dataLoaded=true;setSync();renderAll();openIdDeepLink();},
+    ()=>{dataLoaded=false;setSync();});
+  db.ref("requests").on("value",s=>{requests=s.val()||{};renderAll();});
+  db.ref("coordinators").on("value",s=>{coordinators=s.val()||{};renderAll();});
+  db.ref("emergencyContacts").on("value",s=>{emergencyContacts=s.val()||{};renderAll();},()=>{});
+  db.ref("settings").on("value",s=>{const v=s.val()||{};settingsDriveUrl=v.driveUploadUrl||"";},()=>{});
+  auth.onAuthStateChanged(user=>{
+    isAdmin=!!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
+    if(user&&!isAdmin){auth.signOut();showMsg("aErr","এই email admin না।");}
+    if(isAdmin){
+      db.ref("feedback").on("value",s=>{feedbacks=s.val()||{};renderAdmin();});
+      db.ref("coordinatorApplications").on("value",s=>{coordApps=s.val()||{};renderAdmin();});
+      db.ref("volunteers").on("value",s=>{volunteers=s.val()||{};renderAdmin();});
+      toast("Admin login হয়েছে ✅");
+    }else{feedbacks={};coordApps={};volunteers={};}
+    renderAdmin();
+  });
+  setSync();openDeepLink();
+}
+let idDeepLinkDone=false;
+function openIdDeepLink(){
+  if(idDeepLinkDone)return;
+  try{
+    const mid=new URLSearchParams(location.search).get("id");
+    if(!mid)return;
+    if(!DEMO&&!dataLoaded)return; /* data ashle abar dakbe */
+    idDeepLinkDone=true;
+    const found=findByMemberId(mid);
+    if(found)openIdCard(found.kind,found.key);
+    else showIdWarning(mid);
+  }catch(e){}
+}
+function openDeepLink(){
+  try{
+    const v=new URLSearchParams(location.search).get("view");
+    if(v&&$("view-"+v))go(v);
+    const g=new URLSearchParams(location.search).get("group");
+    if(g&&GROUPS.indexOf(g)>=0){searchGroup=g;go("search");renderSearch();}
+    openIdDeepLink();
+  }catch(e){}
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
 </body>
 </html>
