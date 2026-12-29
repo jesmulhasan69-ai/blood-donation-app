@@ -88,8 +88,10 @@ window.addEventListener("appinstalled",function(){window.__blInstalled=true;wind
 }
 </script>
 <!-- ============================================================
-  blood.lagbe  v3.4 (spam captcha + backup + onurodh meyad + thana fix + chat filter + privacy) — 2026-12-29
-  v3.3/v3.2/v3.1/v3.0/v2.9 purono, deploy korba na — v3.4 final.
+  blood.lagbe  v3.10 (first-visit registration gate: share link click korle age
+  ডোনার রেজিস্ট্রেশন করুন form, registration chara app-e dhoka jabe na —
+  QR ?id= / deep link-eo age registration, tarpor oi page/card) — 2026-12-29
+  v3.8 shoho ager sob purono, deploy korba na — v3.10 final.
   Chobi: 240px JPEG ~15-25KB, alada photos/{recordId} node-e. Donor list/dashboard
   chobi download kore na — ID card khulle sudhu oi ekjoner chobi load hoy.
   Install kaj korte index.html-er sathe manifest.webmanifest + sw.js + icon-192.png + icon-512.png
@@ -570,7 +572,7 @@ html[data-theme="dark"] .app-card{border-color:#6b1a2c}
 .chat-card{padding:14px 12px}
 .chat-note{display:flex;gap:9px;background:#fff0f2;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.55;margin-bottom:12px}
 html[data-theme="dark"] .chat-note{background:#33141d}
-.chat-idbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.chat-identity{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:12px;font-size:13.5px;font-weight:600}.chat-namebtn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:inherit;white-space:nowrap}.chat-nameedit{display:flex;gap:8px;margin-bottom:12px}.chat-nameedit input{flex:1}.chat-idbox{background:var(--bg);border:1px dashed var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .chat-idbox label{margin-top:0}
 .chat-groups{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
 .chat-gchip{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:7px 13px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
@@ -597,6 +599,44 @@ html[data-theme="dark"] .chat-note{background:#33141d}
 .chat-sendbtn{flex:none;width:54px;height:52px;border:none;border-radius:16px;background:linear-gradient(145deg,var(--red2),var(--dark));color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 16px rgba(200,16,46,.35)}
 .chat-sendbtn:active{transform:scale(.95)}
 .chat-count{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
+.chat-locbtn{flex:none;width:52px;height:52px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);font-size:23px;cursor:pointer}
+.chat-locbtn:active{transform:scale(.95)}
+.chat-picbtn{flex:none;width:52px;height:52px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);font-size:23px;cursor:pointer}
+.chat-picbtn:active{transform:scale(.95)}
+.chat-img{max-width:240px;width:100%;border-radius:14px;display:block;cursor:pointer;background:#f3d7dc;min-height:120px;object-fit:cover}
+.chat-img-wrap{position:relative}
+.chat-img-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:13px;pointer-events:none}
+.chat-cap{font-size:14px;line-height:1.5;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.chat-pic-confirm{display:none;background:#fff8e6;border:1.5px solid #f2cf7a;border-radius:16px;padding:13px;margin-top:12px}
+.chat-pic-confirm.show{display:block}
+html[data-theme="dark"] .chat-pic-confirm{background:#332a12;border-color:#6b5a1e}
+.chat-pic-confirm img{max-width:220px;width:100%;border-radius:14px;display:block;margin:10px 0}
+.chat-pic-confirm .warn{font-weight:800;line-height:1.6}
+.chat-pic-confirm input{margin:10px 0}
+.chat-pic-confirm .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.chat-pic-confirm .rowbtns button{flex:1;min-width:130px}
+.chat-pic-modal{display:none;position:fixed;inset:0;z-index:1400;background:rgba(0,0,0,.88);align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.chat-pic-modal.show{display:flex}
+.chat-pic-modal img{max-width:100%;max-height:78vh;border-radius:16px}
+.chat-pic-modal .rowbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.chat-pic-modal a,.chat-pic-modal button{border:none;border-radius:14px;padding:12px 20px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;background:#fff;color:#8f0a20}
+.chat-loc-card{background:linear-gradient(145deg,#eaf3ff,#fff);border:1.5px solid #b3d4ff;border-radius:16px;padding:12px 13px;margin-top:4px;min-width:210px}
+html[data-theme="dark"] .chat-loc-card{background:linear-gradient(145deg,#16263d,#1d0c11);border-color:#2c4a73}
+.chat-row.own .chat-loc-card{background:rgba(255,255,255,.96);color:#222}
+.chat-loc-title{font-weight:900;font-size:15px}
+.chat-loc-place{font-weight:700;margin-top:2px;word-break:break-word}
+.chat-loc-coord{font-size:11.5px;opacity:.65;margin-top:2px}
+.chat-loc-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chat-loc-actions a{flex:1;min-width:118px;text-align:center;text-decoration:none;font-weight:800;font-size:13.5px;border-radius:12px;padding:10px 8px}
+.chat-loc-map{background:#1a73e8;color:#fff}
+.chat-loc-dir{background:#e8f0fe;color:#174ea6}
+.chat-loc-confirm{display:none;background:#fff8e6;border:1.5px solid #f2cf7a;border-radius:16px;padding:13px;margin-top:12px}
+.chat-loc-confirm.show{display:block}
+html[data-theme="dark"] .chat-loc-confirm{background:#332a12;border-color:#6b5a1e}
+.chat-loc-confirm .warn{font-weight:800;line-height:1.6}
+.chat-loc-confirm input{margin:10px 0}
+.chat-loc-confirm .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.chat-loc-confirm .rowbtns button{flex:1;min-width:130px}
 .install-copybtn{margin-top:10px}
 .install-banner{display:none;align-items:center;gap:11px;background:linear-gradient(135deg,#fff,#fff1f3);border:1.5px solid #f3b7c1;border-radius:20px;padding:11px 12px;margin:0 0 13px;box-shadow:0 8px 22px rgba(200,16,46,.13)}
 .install-banner.show{display:flex}
@@ -649,6 +689,16 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
 .req-bell{display:none;position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:1250;width:56px;height:56px;border:none;border-radius:50%;background:linear-gradient(145deg,var(--red2),var(--dark));color:#fff;font-size:25px;cursor:pointer;box-shadow:0 12px 30px rgba(200,16,46,.45)}
 .req-bell.show{display:block}
 .req-bell .rb-count{position:absolute;top:-4px;right:-4px;background:#fff;color:#c8102e;border:2px solid #c8102e;min-width:24px;height:24px;border-radius:99px;font-size:13px;font-weight:900;line-height:20px;padding:0 4px}
+
+/* ===== v3.10: first-visit registration gate ===== */
+body.gate-mode footer.nav{display:none}
+body.gate-mode{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.gate-mode #view-register .back-btn{display:none}
+.gate-intro{background:linear-gradient(145deg,var(--red2),var(--dark));color:#fff;border-radius:22px;padding:18px 16px;margin-bottom:14px;text-align:center;box-shadow:0 12px 28px rgba(200,16,46,.35)}
+.gate-intro h2{margin:0 0 6px;font-size:21px;line-height:1.4}
+.gate-intro p{margin:0;font-size:14.5px;line-height:1.65;font-weight:600;opacity:.95}
+.gate-must{margin:10px auto 12px;padding:12px 14px;background:#fff;color:#b3001b;border-radius:14px;font-size:19px;line-height:1.5;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.fbtn.centre{font-size:10.5px;line-height:1.15;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -664,7 +714,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
   <div class="card">
     <h2>blood.lagbe — জরুরি রক্ত লাগবে? সারা বাংলাদেশের রক্তদাতা খুঁজুন</h2>
     <p>জরুরি রক্তের জন্য সারা বাংলাদেশের রক্তদাতা খুঁজুন — A+, A-, B+, B-, AB+, AB-, O+, O- সব রক্তের গ্রুপ, ৬৪ জেলা ও ৪৯৫ উপজেলায়। জেলা ও উপজেলা বাংলা বা English নামে লিখে খুঁজুন, প্রস্তুত রক্তদাতাকে সরাসরি কল বা WhatsApp করুন।</p>
-    <p>এই অ্যাপে যা যা আছে: জরুরি রক্তের অনুরোধ, রক্তদাতা খুঁজুন, ডোনার হোন (রক্তদাতা হিসেবে যোগ দিন), উপজেলা কো-অর্ডিনেটর তালিকা, কাজ করতে আগ্রহী, জরুরি নম্বর — অ্যাম্বুলেন্স, ডাক্তার, অ্যাডভোকেট ও হাসপাতালের নম্বর, সারা বাংলাদেশের জাতীয় জরুরি নম্বর (৯৯৯)।</p>
+    <p>এই অ্যাপে যা যা আছে: জরুরি রক্তের অনুরোধ, রক্তদাতা খুঁজুন, ডোনার রেজিস্ট্রেশন করুন (রক্তদাতা হিসেবে যোগ দিন), উপজেলা কো-অর্ডিনেটর তালিকা, কাজ করতে আগ্রহী, জরুরি নম্বর — অ্যাম্বুলেন্স, ডাক্তার, অ্যাডভোকেট ও হাসপাতালের নম্বর, সারা বাংলাদেশের জাতীয় জরুরি নম্বর (৯৯৯)।</p>
     <p>অ্যাপটি চালাতে JavaScript চালু করুন। Developer &amp; Founder: MOHAMMED JESMUL HASAN।</p>
   </div>
 </noscript>
@@ -675,14 +725,14 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
 <section class="view active" id="view-home">
   <div class="install-banner" id="installBanner">
     <span class="ib-logo"><img class="logo-img" alt="blood.lagbe logo"></span>
-    <span class="ib-txt"><b>blood.lagbe অ্যাপ Install করুন</b><small>হোম স্ক্রিনে থাকবে, এক ট্যাপে খুলবে</small></span>
+    <span class="ib-txt"><b>blood.lagbe অ্যাপ Install করুন</b><small id="installBannerSub">Chrome দিয়ে খুলবে — Install চাপ দিয়ে Allow দিন, হোম স্ক্রিনে চলে আসবে</small></span>
     <button class="ib-btn" id="installBannerBtn" onclick="installApp()">Install</button>
     <button class="ib-x" onclick="dismissInstallBanner()" aria-label="বন্ধ করুন">✕</button>
   </div>
   <div class="home-grid" id="homeGrid">
     <button class="opt-tile emergency" onclick="go('emergency')"><span class="oic">🚨</span><span><span class="olab">জরুরি রক্ত লাগবে</span><span class="osub">এখনই ট্যাপ করুন — অনুরোধ, কো-অর্ডিনেটর, 999</span></span><span class="arr">›</span></button>
     <button class="opt-tile" onclick="go('search')"><span class="oic">🔍</span><span class="olab">রক্তদাতা খুঁজুন</span></button>
-    <button class="opt-tile" onclick="go('register')"><span class="oic">🩸</span><span class="olab">ডোনার হোন</span></button>
+    <button class="opt-tile" onclick="go('register')"><span class="oic">🩸</span><span class="olab">ডোনার রেজিস্ট্রেশন করুন</span></button>
     <button class="opt-tile" onclick="go('requests')"><span class="oic">📣</span><span class="olab">রক্তের অনুরোধ</span></button>
     <button class="opt-tile" onclick="go('coordinator')"><span class="oic">🧑‍🤝‍🧑</span><span class="olab">উপজেলা কো-অর্ডিনেটর</span></button>
     <button class="opt-tile" onclick="go('volunteer')"><span class="oic">🙋</span><span class="olab">কাজ করতে আগ্রহী</span></button>
@@ -694,9 +744,10 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <button class="opt-tile" onclick="go('info')"><span class="oic">❤️</span><span class="olab">রক্তদানের উপকারিতা</span></button>
     <button class="opt-tile" onclick="go('chat')"><span class="oic">💬</span><span class="olab">Chat Box</span><span class="osub">সব মেম্বার চ্যাট করুন</span></button>
     <button class="opt-tile" onclick="shareApp()"><span class="oic">📤</span><span class="olab">Share করুন</span></button>
+    <button class="opt-tile" onclick="openFacebookPage()"><span class="oic">📘</span><span class="olab">Facebook Page</span><span class="osub">আমাদের পেজে যান</span></button>
     <button class="opt-tile" onclick="installApp()"><span class="oic">📱</span><span class="olab">Install করুন</span><span class="osub" id="installTileState">হোম স্ক্রিনে রাখুন</span></button>
     <button class="opt-tile" id="themeTile" onclick="toggleTheme()" aria-pressed="false"><span class="oic" id="themeTileIc">🌙</span><span class="olab">ডার্ক মোড</span><span class="osub" id="themeTileState">বন্ধ আছে</span></button>
-    <button class="opt-tile" onclick="go('about')"><span class="dev-tile-ava">MJ<img src="" data-dev-photo="1" alt="MOHAMMED JESMUL HASAN" loading="lazy" onerror="this.style.display='none'"></span><span class="olab">Developer &amp; Founder</span><span class="osub">MOHAMMED JESMUL HASAN</span></button>
+    <button class="opt-tile" onclick="go('about')"><span class="dev-tile-ava">MJ<img data-dev-photo="1" alt="MOHAMMED JESMUL HASAN"></span><span class="olab">Developer &amp; Founder</span><span class="osub">MOHAMMED JESMUL HASAN</span></button>
     <button class="opt-tile" onclick="go('admin')"><span class="tile-badge" id="adminBadge"></span><span class="oic">🛡️</span><span class="olab">Admin Login</span></button>
   </div>
 </section>
@@ -716,6 +767,8 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
   <div class="card">
     <h2 class="search-head">রক্তের গ্রুপ ক্লিক করুন</h2>
     <div class="groups" id="searchGroups" style="margin-top:0"></div>
+    <label>নাম দিয়ে খুঁজুন (ইচ্ছা হলে)</label>
+    <input id="sName" placeholder="যেমন: আরমান / Arman" autocomplete="off" oninput="renderSearch()">
     <label>জেলা লিখুন (বাংলা বা English)</label>
     <input id="sDistrict" data-geo="district" data-pair="sUpazila" placeholder="যেমন: চট্টগ্রাম / Chattogram" autocomplete="off">
     <label>উপজেলা লিখুন (বাংলা বা English)</label>
@@ -731,12 +784,17 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
 </section>
 
 <section class="view" id="view-register">
-  <div class="subhead"><button class="back-btn" onclick="smartBack()">⬅ পিছনে</button><b>🩸 ডোনার হোন</b></div>
+  <div class="subhead"><button class="back-btn" onclick="smartBack()">⬅ পিছনে</button><b>🩸 ডোনার রেজিস্ট্রেশন করুন</b></div>
+  <div class="gate-intro" id="gateIntro" style="display:none">
+    <h2>🩸 blood.lagbe-তে স্বাগতম</h2>
+    <div class="gate-must">রেজিস্ট্রেশন না করে অ্যাপসে প্রবেশ করা যাবে না</div>
+    <p>আগে ডোনার রেজিস্ট্রেশন করুন — রেজিস্ট্রেশন হলেই অ্যাপে ঢুকতে পারবেন। পরের বার সরাসরি অ্যাপ খুলবে, আবার রেজিস্ট্রেশন লাগবে না।</p>
+  </div>
   <div class="card">
-    <h2>🩸 ডোনার হোন — নতুন নিবন্ধন</h2>
+    <h2>🩸 ডোনার রেজিস্ট্রেশন করুন</h2>
     <div class="err" id="regErr"></div><div class="ok" id="regOk"></div><div id="regInstall"></div>
     <label>পুরো নাম <span class="req">*</span></label>
-    <input id="rName" placeholder="ডোনারের পুরো নাম" autocomplete="name">
+    <input id="rName" maxlength="80" placeholder="ডোনারের পুরো নাম" autocomplete="name">
     <label>মোবাইল নম্বর <span class="req">*</span></label>
     <input id="rMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
     <label>রক্তের গ্রুপ <span class="req">*</span></label>
@@ -752,7 +810,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <label>উপজেলা <span class="req">*</span></label>
     <input id="rUpazila" data-geo="upazila" data-district="rDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
-    <input id="rArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <input id="rArea" maxlength="100" placeholder="গ্রাম / মহল্লা / এলাকা">
     <label>শেষ রক্তদানের তারিখ</label>
     <input id="rLast" type="date">
     <div class="switch-row"><div class="lab">আমি কখনো রক্ত দিইনি</div>
@@ -769,7 +827,8 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       </div>
     </div>
     <p class="hint">নিবন্ধন করলে আপনার নাম, রক্তের গ্রুপ, জেলা-উপজেলা ও মোবাইল নম্বর রক্ত খোঁজার তালিকায় সবাই দেখতে পাবে, যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ছোট করে অ্যাপের ডাটাবেসে সেভ হবে এবং ID কার্ডে সবাই দেখতে পাবে।</p>
-    <button class="big-btn" id="regBtn" onclick="registerDonor()">💾 নিবন্ধন করুন</button>
+    <button class="big-btn" id="regBtn" onclick="registerDonor()">🩸 ডোনার রেজিস্ট্রেশন করুন</button>
+    <p class="hint" id="gateHint" style="display:none;text-align:center">আগে রেজিস্ট্রেশন করা থাকলে নিজের মোবাইল নম্বর দিয়ে ফরমটা পূরণ করুন — চিনে নিয়ে সরাসরি অ্যাপে ঢুকিয়ে দেবে, নতুন করে ডোনার যোগ হবে না।</p>
   </div>
 </section>
 
@@ -780,13 +839,13 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <h2>🚨 রক্তের অনুরোধ পোস্ট করুন</h2>
     <div class="err" id="reqErr"></div><div class="ok" id="reqOk"></div><div id="reqInstall"></div>
     <label>রোগীর নাম (ইচ্ছা হলে)</label>
-    <input id="qPatient" placeholder="রোগীর নাম">
+    <input id="qPatient" maxlength="80" placeholder="রোগীর নাম">
     <label>রক্তের গ্রুপ <span class="req">*</span></label>
     <select id="qGroup"></select>
     <label>কয় ব্যাগ লাগবে <span class="req">*</span></label>
     <input id="qBags" type="number" min="1" max="20" placeholder="যেমন: 2" inputmode="numeric">
     <label>হাসপাতালের নাম <span class="req">*</span></label>
-    <input id="qHospital" placeholder="হাসপাতাল / ক্লিনিকের নাম">
+    <input id="qHospital" maxlength="120" placeholder="হাসপাতাল / ক্লিনিকের নাম">
     <label>জেলা <span class="req">*</span></label>
     <input id="qDistrict" data-geo="district" data-pair="qUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>উপজেলা / এলাকা</label>
@@ -794,11 +853,11 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <label>কবে লাগবে <span class="req">*</span></label>
     <input id="qDate" type="date">
     <label>যোগাযোগের নাম <span class="req">*</span></label>
-    <input id="qContactName" placeholder="যার সাথে যোগাযোগ করবে">
+    <input id="qContactName" maxlength="80" placeholder="যার সাথে যোগাযোগ করবে">
     <label>যোগাযোগের মোবাইল <span class="req">*</span></label>
     <input id="qContactMobile" placeholder="01XXXXXXXXX" inputmode="tel">
     <label>বিস্তারিত (ইচ্ছা হলে)</label>
-    <textarea id="qNote" placeholder="রোগীর অবস্থা, সময় ইত্যাদি"></textarea>
+    <textarea id="qNote" maxlength="450" placeholder="রোগীর অবস্থা, সময় ইত্যাদি"></textarea>
     <button class="big-btn" id="reqBtn" onclick="postRequest()">📨 অনুরোধ পোস্ট করুন</button>
   </div>
   <div id="requestList"></div>
@@ -808,7 +867,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
   <div class="subhead"><button class="back-btn" onclick="smartBack()">⬅ পিছনে</button><b>☰ আরও অপশন</b></div>
   <button class="menu-row" onclick="go('emergency')"><span class="ic">🚨</span><span><b>জরুরি রক্ত লাগবে</b><small>অনুরোধ, কো-অর্ডিনেটর, 999 — এখনই</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('search')"><span class="ic">🔍</span><span><b>রক্তদাতা খুঁজুন</b><small>গ্রুপ, জেলা, উপজেলা দিয়ে ডোনার খুঁজুন</small></span><span class="arr">›</span></button>
-  <button class="menu-row" onclick="go('register')"><span class="ic">🩸</span><span><b>ডোনার হোন</b><small>রক্তদাতা হিসেবে নিবন্ধন করুন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="go('register')"><span class="ic">🩸</span><span><b>ডোনার রেজিস্ট্রেশন করুন</b><small>রক্তদাতা হিসেবে নিবন্ধন করুন</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('requests')"><span class="ic">📣</span><span><b>রক্তের অনুরোধ</b><small>জরুরি অনুরোধ দেখুন / পোস্ট করুন</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('dashboard')"><span class="ic">📊</span><span><b>ডোনার ড্যাশবোর্ড</b><small>মোট ডোনার ও গ্রুপ অনুযায়ী সংখ্যা</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('coordinator')"><span class="ic">🧑‍🤝‍🧑</span><span><b>উপজেলা কো-অর্ডিনেটর</b><small>আপনার উপজেলার কো-অর্ডিনেটর খুঁজুন / হতে চাইলে আবেদন করুন</small></span><span class="arr">›</span></button>
@@ -820,6 +879,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
   <button class="menu-row" onclick="go('info')"><span class="ic">❤️</span><span><b>রক্তদানের উপকারিতা ও যোগ্যতা</b><small>কারা রক্ত দিতে পারবেন, কতদিন পরপর</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('feedback')"><span class="ic">📢</span><span><b>অভিযোগ ও পরামর্শ</b><small>আমাদের জানান</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="go('chat')"><span class="ic">💬</span><span><b>Chat Box</b><small>সব মেম্বার এখানে চ্যাট করতে পারবেন</small></span><span class="arr">›</span></button>
+  <button class="menu-row" onclick="openFacebookPage()"><span class="ic">📘</span><span><b>Facebook Page</b><small>আমাদের Facebook পেজে যান</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="toggleAlertSound()"><span class="ic" id="alertMenuIc">🔔</span><span><b id="alertMenuLab">অনুরোধ Alert Sound চালু আছে</b><small>নতুন রক্তের অনুরোধ এলে অ্যাপ খোলা থাকলে alert + sound আসবে</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="shareApp()"><span class="ic">📤</span><span><b>অ্যাপ Share করুন</b><small>Facebook / WhatsApp-এ পাঠান</small></span><span class="arr">›</span></button>
   <button class="menu-row" onclick="installApp()"><span class="ic">📱</span><span><b>ফোনে অ্যাপ Install করুন</b><small>হোম স্ক্রিনে অ্যাপের মতো রাখুন</small></span><span class="arr">›</span></button>
@@ -856,15 +916,26 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <h2>কো-অর্ডিনেটর হওয়ার আবেদন</h2>
     <div class="err" id="caErr"></div><div class="ok" id="caOk"></div><div id="caSuccess"></div>
     <label>পুরো নাম <span class="req">*</span></label>
-    <input id="caName" placeholder="আপনার পুরো নাম" autocomplete="name">
+    <input id="caName" maxlength="80" placeholder="আপনার পুরো নাম" autocomplete="name">
     <label>মোবাইল নম্বর <span class="req">*</span></label>
     <input id="caMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
+    <label>রক্তের গ্রুপ <span class="req">*</span></label>
+    <select id="caGroup"></select>
+    <p class="hint" style="margin-top:4px">কো-অর্ডিনেটর অনুমোদন হলে আপনি নিজেই ডোনার তালিকায়ও থাকবেন — আলাদা করে ডোনার হতে হবে না, ID কার্ডও একটাই থাকবে।</p>
+    <label>লিঙ্গ (ইচ্ছা হলে)</label>
+    <div class="radio-row">
+      <label><input type="radio" name="caGender" value="পুরুষ"><span>পুরুষ</span></label>
+      <label><input type="radio" name="caGender" value="মহিলা"><span>মহিলা</span></label>
+      <label><input type="radio" name="caGender" value="অন্যান্য"><span>অন্যান্য</span></label>
+    </div>
+    <label>শেষ রক্তদানের তারিখ (ইচ্ছা হলে)</label>
+    <input id="caLast" type="date">
     <label>জেলা <span class="req">*</span></label>
     <input id="caDistrict" data-geo="district" data-pair="caUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>উপজেলা <span class="req">*</span></label>
     <input id="caUpazila" data-geo="upazila" data-district="caDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
-    <input id="caArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <input id="caArea" maxlength="100" placeholder="গ্রাম / মহল্লা / এলাকা">
     <label>অভিজ্ঞতা / কেন হতে চান (ইচ্ছা হলে)</label>
     <textarea id="caNote" maxlength="500" placeholder="আগে রক্তদান বা সামাজিক কাজের অভিজ্ঞতা থাকলে লিখুন"></textarea>
     <label>ছবি (ইচ্ছা হলে) — Smart ID কার্ডের জন্য</label>
@@ -876,7 +947,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
         <div class="pstat" id="caPhotoStatus">ক্যামেরা বা গ্যালারি থেকে ছবি বাছুন। কোনো লিংক লাগবে না — ছবি নিজে নিজে সেভ হবে।</div>
       </div>
     </div>
-    <p class="hint">অ্যাডমিন অনুমোদন করলে আপনার নাম, উপজেলা ও মোবাইল নম্বর কো-অর্ডিনেটর তালিকায় সবাই দেখতে পাবে, যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ছোট করে অ্যাপের ডাটাবেসে সেভ হবে এবং ID কার্ডে সবাই দেখতে পাবে।</p>
+    <p class="hint">অ্যাডমিন অনুমোদন করলে আপনার নাম, রক্তের গ্রুপ, উপজেলা ও মোবাইল নম্বর কো-অর্ডিনেটর তালিকা ও ডোনার তালিকা — দুই জায়গাতেই সবাই দেখতে পাবে (একটাই ID কার্ড), যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ছোট করে অ্যাপের ডাটাবেসে সেভ হবে এবং ID কার্ডে সবাই দেখতে পাবে।</p>
     <button class="big-btn" id="caBtn" onclick="applyCoordinator()">📨 আবেদন পাঠান</button>
   </div>
 </section>
@@ -897,7 +968,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <h2>🙋 স্বেচ্ছাসেবী ফর্ম</h2>
     <div class="err" id="vErr"></div><div class="ok" id="vOk"></div>
     <label>পুরো নাম <span class="req">*</span></label>
-    <input id="vName" placeholder="আপনার পুরো নাম" autocomplete="name">
+    <input id="vName" maxlength="80" placeholder="আপনার পুরো নাম" autocomplete="name">
     <label>মোবাইল নম্বর <span class="req">*</span></label>
     <input id="vMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
     <label>জেলা <span class="req">*</span></label>
@@ -905,7 +976,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <label>উপজেলা <span class="req">*</span></label>
     <input id="vUpazila" data-geo="upazila" data-district="vDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>এলাকা / ঠিকানা (ইচ্ছা হলে)</label>
-    <input id="vArea" placeholder="গ্রাম / মহল্লা / এলাকা">
+    <input id="vArea" maxlength="100" placeholder="গ্রাম / মহল্লা / এলাকা">
     <label>কি কাজ করতে চান <span class="req">*</span></label>
     <div class="work-chips" id="vWorks">
       <label><input type="checkbox" value="রক্তদাতা খুঁজে দেওয়া"><span>🩸 রক্তদাতা খুঁজে দেওয়া</span></label>
@@ -967,7 +1038,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <option value="other">☎️ অন্যান্য</option>
     </select>
     <label>নাম <span class="req">*</span></label>
-    <input id="naName" placeholder="যেমন: ডা. আব্দুল করিম / সিটি অ্যাম্বুলেন্স সার্ভিস">
+    <input id="naName" maxlength="120" placeholder="যেমন: ডা. আব্দুল করিম / সিটি অ্যাম্বুলেন্স সার্ভিস">
     <label>মোবাইল / নম্বর <span class="req">*</span></label>
     <input id="naNumber" placeholder="01XXXXXXXXX" inputmode="tel">
     <label>জেলা <span class="req">*</span></label>
@@ -975,7 +1046,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <label>উপজেলা</label>
     <input id="naUpazila" data-geo="upazila" data-district="naDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
     <label>এলাকা / ঠিকানা</label>
-    <input id="naArea" placeholder="যেমন: হাটহাজারী বাজার, চেম্বার রোড">
+    <input id="naArea" maxlength="100" placeholder="যেমন: হাটহাজারী বাজার, চেম্বার রোড">
     <label>নোট (ইচ্ছা হলে)</label>
     <input id="naNote" maxlength="200" placeholder="যেমন: চেম্বার সন্ধ্যা ৬টা–৯টা / ২৪ ঘণ্টা সার্ভিস">
     <p class="hint">✅ এই নম্বরটি অ্যাডমিনের অনুমোদনের পর অ্যাপে সবার জন্য প্রকাশ্যে দেখাবে — যার নম্বর, তার অনুমতি নিয়ে পাঠান।</p>
@@ -1018,11 +1089,11 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <button class="big-btn" onclick="findMyDonor()">🔎 খুঁজুন</button>
     <div class="err" id="mErr"></div><div class="ok" id="mOk"></div>
     <div id="mForm" style="display:none">
-      <label>পুরো নাম</label><input id="mName">
+      <label>পুরো নাম</label><input id="mName" maxlength="80">
       <label>রক্তের গ্রুপ</label><select id="mGroup"></select>
       <label>জেলা</label><input id="mDistrict" data-geo="district" data-pair="mUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
       <label>উপজেলা</label><input id="mUpazila" data-geo="upazila" data-district="mDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
-      <label>এলাকা</label><input id="mArea">
+      <label>এলাকা</label><input id="mArea" maxlength="100">
       <label>শেষ রক্তদানের তারিখ</label><input id="mLast" type="date">
       <div class="switch-row"><div class="lab">🟢 আমি এখন রক্ত দিতে প্রস্তুত আছি</div>
         <label class="switch"><input type="checkbox" id="mAvail"><span class="slider"></span></label></div>
@@ -1046,18 +1117,37 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
   <div class="card chat-card">
     <h2 style="margin-bottom:4px">💬 Chat Box</h2>
     <p class="muted" style="margin:0 0 12px">সব মেম্বার এখানে চ্যাট করতে পারবেন — রক্তের খবর, সাহায্য, পরিচিতি।</p>
-    <div class="chat-note"><span>🩸</span><span>ভালো কথা বলুন, সবাইকে সম্মান করুন। <b>খারাপ কথা বা ভুল তথ্য দিলে অ্যাডমিন মেসেজ মুছে দিবেন।</b> মোবাইল নম্বর এখানে দেওয়ার দরকার নেই। শেষ ১০০টি মেসেজ দেখা যাবে।</span></div>
-    <div class="chat-idbox" id="chatIdBox">
-      <label>আপনার নাম <span class="req">*</span></label>
-      <input id="chatName" maxlength="40" placeholder="আপনার নাম লিখুন" autocomplete="name">
-      <label style="margin-top:10px">আপনার রক্তের গ্রুপ (ইচ্ছা হলে)</label>
-      <div class="chat-groups" id="chatGroups"></div>
-      <p class="hint" style="margin:8px 0 0">নামটা এই ফোনে সেভ থাকবে — পরেরবার আর লিখতে হবে না।</p>
+    <div class="chat-note"><span>🩸</span><span>ভালো কথা বলুন, সবাইকে সম্মান করুন। <b>খারাপ কথা বা ভুল তথ্য দিলে অ্যাডমিন মেসেজ মুছে দিবেন।</b> মোবাইল নম্বর এখানে দেওয়ার দরকার নেই। শেষ ১০০টি মেসেজ দেখা যাবে। 📍 চাপ দিলে একবারের লোকেশন Google Map-সহ পাঠানো যাবে — লোকেশন সব মেম্বার দেখতে পাবেন, live tracking নয়। 📷 চাপ দিলে ছবি পাঠানো যাবে — ছবিও সব মেম্বার দেখতে পাবেন।</span></div>
+    <div class="chat-identity"><span id="chatIdentity">💬 সরাসরি মেসেজ লিখুন</span><button type="button" class="chat-namebtn" onclick="editChatName()">✏️ নাম বদলান</button></div>
+    <div class="chat-nameedit" id="chatNameEdit" style="display:none">
+      <input id="chatNameInput" maxlength="40" placeholder="আপনার নাম লিখুন" autocomplete="name"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();saveChatName();}">
+      <button type="button" class="chat-sendbtn" onclick="saveChatName()">সেভ</button>
     </div>
     <div class="err" id="chatErr"></div>
     <div class="chat-msgs" id="chatMessages"><div class="chat-empty">💬<br>মেসেজ লোড হচ্ছে…</div></div>
     <button type="button" class="chat-newpill" id="chatNewPill" onclick="chatScrollBottom(true)">⬇️ নতুন মেসেজ এসেছে</button>
+    <div class="chat-loc-confirm" id="chatLocConfirm">
+      <div class="warn">📍 লোকেশন পাঠাবেন?<br><span id="chatLocInfo"></span><br>⚠️ এই লোকেশন <b>সব মেম্বার দেখতে পাবেন</b>। এটা একবারের লোকেশন — live tracking নয়, পরে নিজে নিজে বদলাবে না।</div>
+      <input id="chatLocPlace" maxlength="80" placeholder="জায়গার নাম (ইচ্ছা হলে) — যেমন: হাটহাজারী বাজার">
+      <div class="rowbtns">
+        <button type="button" class="big-btn green" style="margin:0" onclick="sendChatLocation()">📍 লোকেশন পাঠান</button>
+        <button type="button" class="big-btn ghost" style="margin:0" onclick="cancelChatLocation()">বাতিল</button>
+      </div>
+    </div>
+    <div class="chat-pic-confirm" id="chatPicConfirm">
+      <div class="warn">📷 ছবি পাঠাবেন?<br>⚠️ এই ছবি <b>সব মেম্বার দেখতে পাবেন</b>। ব্যক্তিগত ছবি পাঠাবেন না।</div>
+      <img id="chatPicPreview" alt="পাঠানোর ছবি">
+      <input id="chatPicCaption" maxlength="200" placeholder="ছবির সাথে লেখা (ইচ্ছা হলে)">
+      <div class="rowbtns">
+        <button type="button" class="big-btn green" style="margin:0" onclick="sendChatPic()">📷 ছবি পাঠান</button>
+        <button type="button" class="big-btn ghost" style="margin:0" onclick="cancelChatPic()">বাতিল</button>
+      </div>
+    </div>
     <div class="chat-sendrow">
+      <button type="button" class="chat-picbtn" onclick="document.getElementById('chatPicInput').click()" aria-label="ছবি পাঠান" title="ছবি পাঠান">📷</button>
+      <input type="file" id="chatPicInput" accept="image/*" style="display:none" onchange="pickChatPic(this)">
+      <button type="button" class="chat-locbtn" onclick="shareChatLocation()" aria-label="লোকেশন পাঠান" title="লোকেশন পাঠান">📍</button>
       <input id="chatInput" maxlength="500" placeholder="মেসেজ লিখুন…" autocomplete="off"
         onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
       <button type="button" class="chat-sendbtn" onclick="sendChat()" aria-label="পাঠান">➤</button>
@@ -1072,12 +1162,12 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <h2>📢 অভিযোগ ও পরামর্শ বক্স</h2>
     <div class="where-note"><span class="wic">📥</span><span>আপনার অভিযোগ/পরামর্শ সরাসরি <b>অ্যাডমিনের ইনবক্সে</b> যাবে। শুধু অ্যাডমিন দেখবেন — প্রকাশ্যে দেখানো হবে না। মোবাইল নম্বর দিলে অ্যাডমিন দেখে আপনাকে কল/WhatsApp-এ যোগাযোগ করবেন।</span></div>
     <div class="err" id="fErr"></div><div class="ok" id="fOk"></div><div id="fSuccess"></div>
-    <label>আপনার নাম</label><input id="fName" placeholder="আপনার নাম">
+    <label>আপনার নাম</label><input id="fName" maxlength="80" placeholder="আপনার নাম">
     <label>মোবাইল</label><input id="fMobile" placeholder="01XXXXXXXXX" inputmode="tel">
     <label>ধরন</label>
     <select id="fType"><option>💡 পরামর্শ</option><option>⚠️ অভিযোগ</option><option>📝 সংশোধন</option></select>
     <label>বিস্তারিত লিখুন <span class="req">*</span></label>
-    <textarea id="fMsg" placeholder="বিস্তারিত লিখুন..."></textarea>
+    <textarea id="fMsg" maxlength="2000" placeholder="বিস্তারিত লিখুন..."></textarea>
     <button class="big-btn" id="fBtn" onclick="sendFeedback()">📨 পাঠিয়ে দিন</button>
   </div>
 </section>
@@ -1110,6 +1200,9 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <li><b>ডোনার নিবন্ধন:</b> নাম, রক্তের গ্রুপ, জেলা-উপজেলা ও <b>মোবাইল নম্বর রক্ত খোঁজার তালিকায় সবাই দেখতে পাবেন</b> — জরুরি সময়ে কল করার জন্যই এটা। নিবন্ধনের আগেই ফর্মে এটা লিখে দেওয়া আছে।</li>
       <li><b>ছবি:</b> ছবি দিলে ছোট করে অ্যাপের ডাটাবেসে সেভ হবে এবং <b>ID কার্ডে সবাই দেখতে পাবেন</b>। ছবি দেওয়া ইচ্ছা হলে — না দিলেও নিবন্ধন হবে।</li>
       <li><b>Chat Box:</b> চ্যাটের মেসেজ সব মেম্বার দেখতে পাবেন। চ্যাটে মোবাইল নম্বর বা ব্যক্তিগত তথ্য লিখবেন না। খারাপ মেসেজ অ্যাডমিন মুছে দেবেন।</li>
+      <li><b>Chat Box ছবি:</b> 📷 দিয়ে ছবি পাঠালে ছবিটা <b>সব মেম্বার দেখতে পাবেন</b>। ব্যক্তিগত ছবি পাঠাবেন না। খারাপ ছবি অ্যাডমিন মুছে দেবেন।</li>
+      <li><b>Chat Box লোকেশন:</b> 📍 দিয়ে লোকেশন পাঠালে সেই জায়গাটা Google Map-সহ <b>সব মেম্বার দেখতে পাবেন</b>। এটা একবারের লোকেশন, live tracking নয়। নিজের বাড়ির ঠিক লোকেশন পাঠানোর আগে ভেবে নিন।</li>
+      <li><b>Facebook Page:</b> Facebook Page অপশনে চাপ দিলে আমাদের Facebook পেজ খুলবে — সেখানে Facebook-এর নিজের নিয়ম চলবে।</li>
       <li><b>অভিযোগ ও পরামর্শ, কাজ করতে আগ্রহী, কো-অর্ডিনেটর আবেদন:</b> এগুলো শুধু অ্যাডমিন দেখবেন, প্রকাশ্যে দেখানো হবে না।</li>
       <li><b>তথ্য মুছতে চাইলে:</b> অভিযোগ ও পরামর্শ অপশন থেকে আপনার মোবাইল নম্বর দিয়ে লিখুন — অ্যাডমিন যাচাই করে তথ্য মুছে/ঠিক করে দেবেন।</li>
       <li>আপনার তথ্য বিক্রি করা হয় না। অ্যাপ চালানোর জন্য তথ্য Firebase ডাটাবেসে থাকে।</li>
@@ -1130,7 +1223,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
 <section class="view" id="view-about">
   <div class="subhead"><button class="back-btn" onclick="smartBack()">⬅ পিছনে</button><b>ℹ️ Developer &amp; Founder</b></div>
   <div class="card center">
-    <img class="dev-photo" src="" data-dev-photo="1" alt="Developer Photo" loading="lazy" onerror="this.style.display='none'">
+    <img class="dev-photo" data-dev-photo="1" alt="Developer Photo">
     <h2 style="margin-bottom:2px">MOHAMMED JESMUL HASAN</h2>
     <p class="muted" style="margin:0 0 12px">Developer &amp; Founder, blood.lagbe</p>
     <p>জরুরি রক্তদাতা খুঁজুন অথবা একজন জীবনদাতা হিসেবে আমাদের সাথে যুক্ত হন। আপনার সামান্য রক্তদান বাঁচাতে পারে একটি অমূল্য প্রাণ।</p>
@@ -1172,6 +1265,11 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <p class="hint" style="margin-top:0">যাদের উপজেলায় থানার নাম (হালিশহর, মিরপুর ইত্যাদি) বা ভুল বানান আছে, তারা উপজেলা খোঁজে মিলবে না। নিচে ঠিক করার পরামর্শসহ তালিকা — একটা একটা বা সব একসাথে ঠিক করুন। থানার নাম এলাকায় থেকে যাবে।</p>
       <div id="adminThanaFix"></div>
     </div>
+    <div class="card" id="adminCoordLinkCard">
+      <h2>🔗 Coordinator-Donor অবস্থা</h2>
+      <p class="hint" style="margin-top:0">কো-অর্ডিনেটররা নিজেরাই ডোনার। আবেদন করলেই ডোনার তালিকায় auto যোগ হয়, আর পুরনো double record Admin login করলেই নিজে নিজে single হয়ে যায় — <b>আপনাকে মিলাতে হবে না</b>। শুধু কারো রক্তের গ্রুপ না থাকলে নিচে গ্রুপ বেছে দিতে হবে।</p>
+      <div id="adminCoordLink"></div>
+    </div>
     <div class="card" id="adminFeedbackCard">
       <div class="inbox-head"><h2>📢 অভিযোগ ও পরামর্শ ইনবক্স</h2><span class="count-pill zero" id="feedbackBadge">নতুন ০টি</span></div>
       <p class="hint" style="margin:8px 0 12px">সদস্যদের পাঠানো অভিযোগ, পরামর্শ আর তথ্য সংশোধনের অনুরোধ এখানেই আসবে। নতুনগুলো উপরে লাল দাগ দিয়ে দেখাবে।</p>
@@ -1182,6 +1280,15 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <p class="hint" style="margin:8px 0 12px">মেম্বারদের চ্যাট। খারাপ মেসেজ দেখলে Chat Box-এ গিয়ে মেসেজের পাশের 🗑️ চাপ দিলেই মুছে যাবে। মোট মেসেজ: <b id="adminChatCount">—</b></p>
       <button class="big-btn" onclick="go('chat')">💬 Chat Box খুলুন</button>
       <button class="big-btn ghost" onclick="adminClearOldChat()">🧹 পুরনো চ্যাট মুছে ফেলুন (শেষ ১০০টি থাকবে)</button>
+    </div>
+    <div class="card" id="adminFacebookCard">
+      <h2>📘 Facebook Page link</h2>
+      <p class="hint" style="margin-top:0">আমাদের Facebook Page (Blood Donation Group)-এর link app-এ বসানোই আছে — Home-এর <b>Facebook Page</b> অপশনে চাপ দিলেই সবাই সরাসরি পেজে যাবে। অন্য link দিতে চাইলে এখানে বসিয়ে সেভ করুন, খালি রাখলে বসানো link-টাই চলবে।</p>
+      <label>Facebook Page-এর link</label>
+      <input id="facebookPageUrl" placeholder="https://www.facebook.com/..." autocomplete="off">
+      <div class="err" id="fbErr"></div><div class="ok" id="fbOk"></div>
+      <button class="big-btn green" onclick="saveFacebookSettings()">💾 সেভ করুন</button>
+      <button class="big-btn ghost" onclick="openFacebookPage()">📘 পেজটা খুলে দেখুন</button>
     </div>
     <div class="card">
       <h2>📷 ছবি সেটিংস</h2>
@@ -1200,12 +1307,12 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     </div>
     <div class="card" id="adminEditCard" style="display:none">
       <h2>✏️ ডোনার Edit</h2>
-      <label>নাম</label><input id="eName">
+      <label>নাম</label><input id="eName" maxlength="80">
       <label>মোবাইল</label><input id="eMobile" inputmode="tel">
       <label>রক্তের গ্রুপ</label><select id="eGroup"></select>
       <label>জেলা</label><input id="eDistrict" data-geo="district" data-pair="eUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
       <label>উপজেলা</label><input id="eUpazila" data-geo="upazila" data-district="eDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
-      <label>এলাকা</label><input id="eArea">
+      <label>এলাকা</label><input id="eArea" maxlength="100">
       <label>শেষ রক্তদানের তারিখ</label><input id="eLast" type="date">
       <div class="switch-row"><div class="lab">🟢 প্রস্তুত আছেন</div>
         <label class="switch"><input type="checkbox" id="eAvail"><span class="slider"></span></label></div>
@@ -1217,11 +1324,14 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <div class="card">
       <h2>➕ কো-অর্ডিনেটর যোগ / Edit</h2>
       <div class="err" id="acErr"></div><div class="ok" id="acOk"></div>
-      <label>নাম</label><input id="acName">
+      <label>নাম</label><input id="acName" maxlength="80">
       <label>মোবাইল</label><input id="acMobile" inputmode="tel">
+      <label>রক্তের গ্রুপ</label><select id="acGroup"></select>
+      <label>শেষ রক্তদানের তারিখ (ইচ্ছা হলে)</label><input id="acLast" type="date">
+      <p class="hint">Save করলেই তিনি ডোনার তালিকায়ও যোগ হবেন (আগে থাকলে মিলিয়ে দেওয়া হবে, ডুপ্লিকেট হবে না)।</p>
       <label>জেলা</label><input id="acDistrict" data-geo="district" data-pair="acUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
       <label>উপজেলা</label><input id="acUpazila" data-geo="upazila" data-district="acDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
-      <label>এলাকা</label><input id="acArea">
+      <label>এলাকা</label><input id="acArea" maxlength="100">
       <button class="big-btn green" onclick="saveCoordinator()">💾 Save করুন</button>
       <button class="big-btn ghost" onclick="clearCoordForm()">বাতিল / নতুন</button>
       <h2 style="margin-top:20px">🧑‍🤝‍🧑 সব কো-অর্ডিনেটর</h2>
@@ -1240,7 +1350,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <h2>☎️ জরুরি নম্বর যোগ / Edit (অ্যাম্বুলেন্স, ডাক্তার, অ্যাডভোকেট, হাসপাতাল)</h2>
       <p class="hint">এলাকার অ্যাম্বুলেন্স/ডাক্তার/অ্যাডভোকেট/হাসপাতালের নম্বর এখানে যোগ করলে "জরুরি নম্বর" অপশনে সবাই দেখতে পাবে। সঠিক নম্বর যাচাই করে বসাবেন।</p>
       <div class="err" id="aeErr"></div><div class="ok" id="aeOk"></div>
-      <label>নাম</label><input id="aeName" placeholder="যেমন: হাটহাজারী উপজেলা স্বাস্থ্য কমপ্লেক্স">
+      <label>নাম</label><input id="aeName" maxlength="120" placeholder="যেমন: হাটহাজারী উপজেলা স্বাস্থ্য কমপ্লেক্স">
       <label>নম্বর</label><input id="aeNumber" placeholder="যেমন: 017XXXXXXXX বা 999" inputmode="tel">
       <label>ধরন</label>
       <select id="aeCategory">
@@ -1253,7 +1363,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       </select>
       <label>জেলা</label><input id="aeDistrict" data-geo="district" data-pair="aeUpazila" placeholder="জেলা লিখুন — বাংলা বা English" autocomplete="off">
       <label>উপজেলা</label><input id="aeUpazila" data-geo="upazila" data-district="aeDistrict" placeholder="উপজেলা লিখুন — বাংলা বা English" autocomplete="off">
-      <label>এলাকা / ঠিকানা</label><input id="aeArea" placeholder="যেমন: হাটহাজারী বাজার">
+      <label>এলাকা / ঠিকানা</label><input id="aeArea" maxlength="100" placeholder="যেমন: হাটহাজারী বাজার">
       <label>নোট (ইচ্ছা হলে)</label><input id="aeNote" maxlength="200" placeholder="যেমন: ২৪ ঘণ্টা খোলা">
       <button class="big-btn green" onclick="saveEmergencyContact()">💾 Save করুন</button>
       <button class="big-btn ghost" onclick="clearEmergencyForm()">বাতিল / নতুন</button>
@@ -1270,13 +1380,20 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
       <div id="adminRequests"></div></div>
   </div>
 </section>
-<p style="text-align:center;font-size:12px;opacity:.75;padding:16px 12px 4px;line-height:1.8">blood.lagbe — জরুরি রক্তের জন্য সারা বাংলাদেশের রক্তদাতা খুঁজুন (৬৪ জেলা, ৪৯৫ উপজেলা) · রক্তদানে এগিয়ে আসুন, জীবন বাঁচান · Developer &amp; Founder: MOHAMMED JESMUL HASAN · v3.4 · <a href="#" onclick="go('privacy');return false;" style="color:inherit">📄 Privacy ও সতর্কতা</a></p>
+<p style="text-align:center;font-size:12px;opacity:.75;padding:16px 12px 4px;line-height:1.8">blood.lagbe — জরুরি রক্তের জন্য সারা বাংলাদেশের রক্তদাতা খুঁজুন (৬৪ জেলা, ৪৯৫ উপজেলা) · রক্তদানে এগিয়ে আসুন, জীবন বাঁচান · Developer &amp; Founder: MOHAMMED JESMUL HASAN · v3.10 · <a href="#" onclick="go('privacy');return false;" style="color:inherit">📄 Privacy ও সতর্কতা</a><span id="footerFbLink" style="display:none"> · <a href="#" onclick="openFacebookPage();return false;" style="color:inherit">📘 Facebook Page</a></span></p>
 </main>
 
+<div class="chat-pic-modal" id="chatPicModal" onclick="if(event.target===this)closeChatPic()">
+  <img id="chatPicBig" alt="Chat ছবি">
+  <div class="rowbtns">
+    <a id="chatPicDownload" href="#" download="blood-lagbe-chat.jpg">⬇️ Download</a>
+    <button type="button" onclick="closeChatPic()">✕ বন্ধ</button>
+  </div>
+</div>
 <footer class="nav"><div class="in">
   <button class="fbtn active" data-view="home" onclick="go('home')"><span class="fic">🏠</span>হোম</button>
   <button class="fbtn" data-view="search" onclick="go('search')"><span class="fic">🔍</span>রক্তদাতা খুঁজুন</button>
-  <button class="fbtn centre" data-view="register" onclick="go('register')"><span class="fic">🩸</span>ডোনার হোন</button>
+  <button class="fbtn centre" data-view="register" onclick="go('register')"><span class="fic">🩸</span>ডোনার রেজিস্ট্রেশন</button>
   <button class="fbtn" data-view="requests" onclick="go('requests')"><span class="fic">🚨</span>অনুরোধ</button>
   <button class="fbtn" data-view="more" onclick="go('more')"><span class="fic">☰</span>আরও</button>
 </div></footer>
@@ -1308,6 +1425,7 @@ html[data-theme="dark"] .expired-badge{background:#333;color:#bbb}
     <h2>হোম স্ক্রিনে অ্যাপ যোগ করুন</h2>
     <p class="muted" id="installWhy">একবার যোগ করলেই blood.lagbe ফোনে অ্যাপের মতো খুলবে।</p>
     <ol class="install-steps" id="installSteps"></ol>
+    <button class="big-btn install-copybtn" id="installChromeBtn" style="display:none" onclick="openInChrome()">🌐 Chrome দিয়ে খুলুন</button>
     <button class="big-btn green install-copybtn" id="installCopyBtn" style="display:none" onclick="copyAppLink()">🔗 অ্যাপের লিংক কপি করুন</button>
     <button class="big-btn" onclick="closeInstallHelp()">ঠিক আছে</button>
   </div>
@@ -3640,17 +3758,23 @@ const THANA_LIST=[
 ];
 function metroLabel(district){return district?district+" মহানগর":"";}
 function findThana(text,districtBn){
-  const k=geoKey(text);if(!k)return null;
-  for(const t of THANA_LIST){
-    if(districtBn&&t[2]!==districtBn)continue;
-    if(geoKey(t[0])===k||geoKey(t[1])===k)return{bn:t[0],en:t[1],district:t[2],metro:metroLabel(t[2])};
+  const cands=[String(text||"")].concat(placeParts(text));
+  for(const c of cands){
+    const k=geoKey(c);if(!k)continue;
+    for(const t of THANA_LIST){
+      if(districtBn&&t[2]!==districtBn)continue;
+      if(geoKey(t[0])===k||geoKey(t[1])===k)return{bn:t[0],en:t[1],district:t[2],metro:metroLabel(t[2])};
+    }
   }
   return null;
 }
 function isMetroLabel(text,districtBn){
-  const k=geoKey(text);if(!k)return null;
   const dists=districtBn?[districtBn]:["চট্টগ্রাম","ঢাকা"];
-  for(const d of dists)if(geoKey(metroLabel(d))===k)return{district:d,metro:metroLabel(d)};
+  const cands=[String(text||"")].concat(placeParts(text));
+  for(const c of cands){
+    const k=geoKey(c);if(!k)continue;
+    for(const d of dists)if(geoKey(metroLabel(d))===k)return{district:d,metro:metroLabel(d)};
+  }
   return null;
 }
 /* record-er upazila canonical kina + thik korar poramorsho */
@@ -3662,7 +3786,7 @@ function upazilaFixSuggestion(rec){
   if(exact&&geoKey(exact.bn)===geoKey(upa))return null;
   const th=findThana(upa,dist)||findThana(upa,"");
   if(th)return{from:upa,to:th.metro,district:th.district,areaAdd:th.bn,why:"থানা — মহানগর হবে, থানার নাম এলাকায় থাকবে"};
-  if(exact)return{from:upa,to:exact.bn,district:exact.district,areaAdd:"",why:"বানান ঠিক হবে"};
+  if(exact)return{from:upa,to:exact.bn,district:exact.district,areaAdd:"",why:"English/অন্য বানান — সঠিক বাংলা নাম হবে"};
   return{from:upa,to:"",district:dist,areaAdd:"",why:"তালিকায় নেই — নিজে Edit করে ঠিক করুন"};
 }
 function geoArea(geo,area){
@@ -3670,50 +3794,160 @@ function geoArea(geo,area){
   if(geo&&geo.thana&&area.indexOf(geo.thana)<0)return geo.thana+(area?", "+area:"");
   return area;
 }
+
+/* 1-2 okkor likhlei milbe: jela/upozellar Bangla+English+purono naam
+   sob variant-e partial match (contains), banan-variant tolerant.
+   v3.8: comma-format record ("Mirsharai, চট্টগ্রাম") split kore prottek
+   part alias-check hoy — canonical upazila+district ber hoye ashe. */
+function placeParts(text){
+  return String(text==null?"":text).split(/[,，;|/\\]+/).map(x=>x.trim()).filter(Boolean);
+}
+function districtNameVariants(text){
+  const out=[String(text||""),...placeParts(text)];
+  const d=findDistrict(text);
+  if(d)out.push(d.bn,d.en,...(d.aliases||[]));
+  return out.filter(Boolean);
+}
+function upazilaNameVariants(rec){
+  rec=rec||{};
+  const out=[String(rec.upazila||""),String(rec.area||""),
+    ...placeParts(rec.upazila),...placeParts(rec.area),...placeParts(rec.district)];
+  const u=findUpazila(rec.upazila,rec.district)||findUpazila(rec.upazila,"");
+  if(u)out.push(u.bn,u.en,u.district,u.districtEn,...districtNameVariants(u.district));
+  const th=findThana(rec.upazila,"");
+  if(th)out.push(th.bn,th.en,th.metro);
+  const metro=isMetroLabel(rec.upazila,rec.district);
+  if(metro)out.push(metro.metro,metro.district==="ঢাকা"?"Dhaka Metro":"Chattogram Metro");
+  /* Mirsharai banan variant */
+  if(u&&u.bn==="মীরসরাই")out.push("Mirsharai","Mirshorai");
+  return out.filter(Boolean);
+}
+function partialPlaceMatch(variants,raw){
+  const q=placeKey(raw);if(!q)return true;
+  return variants.some(n=>{
+    const k=placeKey(n);
+    return k.indexOf(q)>=0;
+  });
+}
 /* search-e upazila/thana/mohanagor match */
 function placeUpazilaMatches(rec,dist,upaRaw){
   if(!upaRaw)return true;
+  rec=rec||{};
+  const recUpa=String(rec.upazila||""), recArea=String(rec.area||"");
   const th=findThana(upaRaw,dist)||findThana(upaRaw,"");
   if(th){
-    if(findThana(rec.upazila,"")&&geoKey(findThana(rec.upazila,"").bn)===geoKey(th.bn))return true;
-    return geoKey(rec.upazila)===geoKey(th.metro)&&String(rec.area||"").indexOf(th.bn)>=0;
+    const rt=findThana(recUpa,"");
+    if(rt&&placeKey(rt.bn)===placeKey(th.bn))return true;
+    if(placeKey(recUpa)===placeKey(th.metro)&&placeKey(recArea).indexOf(placeKey(th.bn))>=0)return true;
+    return placeKey(recUpa+" "+recArea).indexOf(placeKey(th.bn))>=0
+      ||placeKey(recUpa+" "+recArea).indexOf(placeKey(th.en))>=0;
   }
   const metro=isMetroLabel(upaRaw,dist);
   if(metro){
-    if(geoKey(rec.upazila)===geoKey(metro.metro))return true;
-    const rt=findThana(rec.upazila,"");
+    if(placeKey(recUpa)===placeKey(metro.metro))return true;
+    if(placeParts(recUpa).some(x=>placeKey(x)===placeKey(metro.metro)))return true;
+    const rt=findThana(recUpa,"");
     return !!(rt&&rt.district===metro.district);
   }
-  const u=findUpazila(upaRaw,dist);
-  if(u)return geoKey(rec.upazila)===geoKey(u.bn);
-  return ((rec.upazila||"")+" "+(rec.area||"")).indexOf(upaRaw)>=0;
+  const u=findUpazila(upaRaw,dist)||findUpazila(upaRaw,"");
+  if(u){
+    /* record-e English/onnobanane thakleo canonical kore milano hoy —
+       Mirsharai/Mirsarai/মীরসরাই/মিরসরাই sob ek */
+    const ru=findUpazila(recUpa,rec.district)||findUpazila(recUpa,"");
+    if(ru&&ru.bn===u.bn)return true;
+    if(placeKey(recUpa)===placeKey(u.bn)||placeKey(recUpa)===placeKey(u.en))return true;
+    if(placeParts(recUpa).some(x=>placeKey(x)===placeKey(u.bn)||placeKey(x)===placeKey(u.en)
+      ||UPAZILA_ALIAS[geoKey(x)]===u.bn))return true;
+  }
+  /* 1-2 okkor: Bangla/English/alias jekono variant-e millei dekhabe
+     (Mi / মী -> মীরসরাই, Mirsharai record-o) */
+  return partialPlaceMatch(upazilaNameVariants(rec),upaRaw);
 }
 function geoKey(s){
   return String(s==null?"":s).normalize("NFC")
     .replace(/\u09df/g,"\u09af\u09bc").replace(/\u09dc/g,"\u09a1\u09bc").replace(/\u09dd/g,"\u09a2\u09bc")
     .toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,"");
 }
+/* banan-variant tolerant key: ি/ী, ু/ূ, ণ/ন, শ/ষ/স ek dhora hoy (sudhu match-e) */
+function placeKey(s){
+  return geoKey(s)
+    .replace(/\u09c0/g,"\u09bf").replace(/\u09c2/g,"\u09c1")
+    .replace(/\u09a3/g,"\u09a8").replace(/[\u09b6\u09b7]/g,"\u09b8")
+    .replace(/\u0988/g,"\u0987").replace(/\u098a/g,"\u0989");
+}
+function canonicalDistrictBn(text){
+  const d=findDistrict(text);return d?d.bn:"";
+}
+function placeDistrictMatches(rec,distRaw){
+  if(!distRaw)return true;
+  rec=rec||{};
+  const ru=findUpazila(rec.upazila,rec.district)||findUpazila(rec.upazila,"");
+  const want=canonicalDistrictBn(distRaw);
+  const have=canonicalDistrictBn(rec.district)||(ru?ru.district:"");
+  if(want&&have&&placeKey(distRaw).length>=3)return want===have;
+  /* 1-2 okkor ba partial: চট / Ch -> চট্টগ্রাম, Bangla+English+alias.
+     District ghore khali thakleo upazila-r comma part ("Mirsharai, চট্টগ্রাম")
+     theke district milbe. */
+  const variants=districtNameVariants(rec.district)
+    .concat(districtNameVariants(rec.upazila))
+    .concat(have?districtNameVariants(have):[]);
+  return partialPlaceMatch(variants,distRaw);
+}
 function geoDistrictObj(g){return {bn:g[0],en:g[1],aliases:g[2]||[],upazilas:g[3]||[]};}
-function findDistrict(text){
-  const k=geoKey(text);if(!k)return null;
+function findDistrictExact(text){
+  const t=String(text||"").trim().replace(/\s*(জেলা|district)$/i,"").trim();
+  const k=geoKey(t);if(!k)return null;
   if(GEO_ALIAS_EXTRA[k]){const g=GEO.find(x=>x[0]===GEO_ALIAS_EXTRA[k]);if(g)return geoDistrictObj(g);}
-  let exact=GEO.filter(g=>[g[0],g[1]].concat(g[2]||[]).some(n=>geoKey(n)===k));
-  if(exact.length===1)return geoDistrictObj(exact[0]);
-  if(exact.length>1)return null;
+  let exact=GEO.filter(g=>[g[0],g[1]].concat(g[2]||[]).some(n=>placeKey(n)===placeKey(t)||geoKey(n)===k));
+  return exact.length===1?geoDistrictObj(exact[0]):null;
+}
+function findDistrictPartial(text){
+  const k=geoKey(text);if(!k)return null;
   let part=GEO.filter(g=>[g[0],g[1]].concat(g[2]||[]).some(n=>geoKey(n).indexOf(k)>=0));
   return part.length===1?geoDistrictObj(part[0]):null;
 }
-const UPAZILA_ALIAS={"mirsharai":"মীরসরাই","mirshorai":"মীরসরাই"};
-function findUpazila(text,districtBn){
-  let k=geoKey(text);if(!k)return null;
-  if(UPAZILA_ALIAS[k]){text=UPAZILA_ALIAS[k];k=geoKey(text);}
+function findDistrict(text){
+  const raw=String(text||"").trim();if(!raw)return null;
+  const parts=placeParts(raw);
+  if(parts.length>1){
+    /* "Mirsharai, চট্টগ্রাম" -> comma-r prottek part check, district part-i canonical */
+    for(const x of parts){const d=findDistrictExact(x);if(d)return d;}
+    const whole=findDistrictExact(raw);if(whole)return whole;
+    for(const x of parts){const d=findDistrictPartial(x);if(d)return d;}
+    return findDistrictPartial(raw);
+  }
+  return findDistrictExact(raw)||findDistrictPartial(raw);
+}
+const UPAZILA_ALIAS={"mirsharai":"মীরসরাই","mirshorai":"মীরসরাই","mirsarai":"মীরসরাই",
+  "mirsharaiupazila":"মীরসরাই","mirshoraiupazila":"মীরসরাই","mirsaraiupazila":"মীরসরাই"};
+function findUpazilaOne(text,districtBn){
+  let t=String(text||"").trim().replace(/\s*(উপজেলা|upazila)$/i,"").trim();
+  let k=geoKey(t);if(!k)return null;
+  if(UPAZILA_ALIAS[k]){t=UPAZILA_ALIAS[k];k=geoKey(t);}
   let pool=[];
   GEO.forEach(g=>{if(!districtBn||g[0]===districtBn)(g[3]||[]).forEach(u=>pool.push({bn:u[0],en:u[1],district:g[0],districtEn:g[1]}));});
-  let exact=pool.filter(u=>geoKey(u.bn)===k||geoKey(u.en)===k);
+  let exact=pool.filter(u=>placeKey(u.bn)===placeKey(t)||geoKey(u.en)===k);
   if(exact.length===1)return exact[0];
   if(exact.length>1)return null;
   let part=pool.filter(u=>geoKey(u.bn).indexOf(k)>=0||geoKey(u.en).indexOf(k)>=0);
   return part.length===1?part[0]:null;
+}
+function findUpazila(text,districtBn){
+  const raw=String(text||"").trim();if(!raw)return null;
+  const parts=placeParts(raw);
+  if(parts.length>1){
+    /* comma-format: "Mirsharai, চট্টগ্রাম" — district part theke canonical
+       district, baki part alias-check kore canonical upazila. */
+    let embedded="";
+    for(const x of parts){const d=findDistrictExact(x);if(d){embedded=d.bn;break;}}
+    const eff=embedded||canonicalDistrictBn(districtBn)||String(districtBn||"");
+    const cand=parts.filter(x=>!findDistrictExact(x));
+    for(const x of cand){const u=findUpazilaOne(x,eff);if(u)return u;}
+    for(const x of cand){const u=findUpazilaOne(x,"");if(u)return u;}
+    return null;
+  }
+  const eff=canonicalDistrictBn(districtBn)||String(districtBn||"");
+  return findUpazilaOne(raw,eff);
 }
 function geoDistrictValue(id){
   const el=$(id);if(!el)return "";
@@ -3773,21 +4007,46 @@ const GEO_RENDER={sDistrict:()=>renderSearch(),sUpazila:()=>renderSearch(),
   cDistrict:()=>renderCoordinators(),cUpazila:()=>renderCoordinators(),
   eCoordDistrict:()=>renderEmergencyCoords(),enDistrict:()=>renderEmergencyNumbers(),
   avDistrict:()=>renderAdminVolunteers(),avUpazila:()=>renderAdminVolunteers()};
+function geoRankItems(items,raw){
+  const q=placeKey(raw);
+  if(!q)return items;
+  const scored=[];
+  items.forEach(x=>{
+    let best=-1;
+    x.names.forEach(n=>{
+      const k=placeKey(n),i=k.indexOf(q);
+      if(i===0)best=Math.max(best,2);
+      else if(i>0)best=Math.max(best,1);
+    });
+    if(best>=0)scored.push({x:x,score:best});
+  });
+  scored.sort((a,b)=>b.score-a.score||String(a.x.bn).localeCompare(String(b.x.bn),"bn"));
+  const out=scored.slice(0,10).map(s=>s.x);
+  out.total=scored.length;
+  return out;
+}
 function geoItemsFor(input){
-  const q=geoKey(input.value);
+  const raw=input.value;
   if(input.dataset.geo==="district"){
-    return GEO.map(g=>({bn:g[0],en:g[1],district:g[0],names:[g[0],g[1]].concat(g[2]||[])}))
-      .filter(x=>!q||x.names.some(n=>geoKey(n).indexOf(q)>=0));
+    const all=GEO.map(g=>({bn:g[0],en:g[1],district:g[0],names:[g[0],g[1]].concat(g[2]||[])}));
+    return geoRankItems(all,raw);
   }
   const distEl=input.dataset.district?$(input.dataset.district):null;
+  const distRaw=distEl?distEl.value.trim():"";
   const dist=distEl?geoDistrictValue(input.dataset.district):"";
+  const distOk=(dist&&dist!=="__invalid__")?dist:"";
+  /* jela ghore 1-2 okkor thakle oi jela-gulor upozella age */
+  const distMatch=g=>!distRaw||(distOk?g[0]===distOk:partialPlaceMatch([g[0],g[1]].concat(g[2]||[]),distRaw));
   let pool=[];
-  GEO.forEach(g=>{if(!dist||dist==="__invalid__"||g[0]===dist)(g[3]||[]).forEach(u=>pool.push({bn:u[0],en:u[1],district:g[0],districtEn:g[1],names:[u[0],u[1]]}));});
-  THANA_LIST.forEach(t=>{if(!dist||dist==="__invalid__"||t[2]===dist)
+  GEO.forEach(g=>{if(distMatch(g))(g[3]||[]).forEach(u=>{
+    const names=[u[0],u[1]];
+    if(u[0]==="মীরসরাই")names.push("Mirsharai","Mirshorai");
+    pool.push({bn:u[0],en:u[1],district:g[0],districtEn:g[1],names:names});});});
+  THANA_LIST.forEach(t=>{if(!distRaw||t[2]===distOk||partialPlaceMatch(districtNameVariants(t[2]),distRaw))
     pool.push({bn:t[0],en:t[1]+" (থানা)",district:t[2],names:[t[0],t[1]]});});
-  ["চট্টগ্রাম","ঢাকা"].forEach(d=>{if(!dist||dist==="__invalid__"||d===dist)
-    pool.push({bn:metroLabel(d),en:d==="ঢাকা"?"Dhaka Metro":"Chattogram Metro",district:d,names:[metroLabel(d)]});});
-  return pool.filter(x=>!q||x.names.some(n=>geoKey(n).indexOf(q)>=0));
+  ["চট্টগ্রাম","ঢাকা"].forEach(d=>{if(!distRaw||d===distOk||partialPlaceMatch(districtNameVariants(d),distRaw))
+    pool.push({bn:metroLabel(d),en:d==="ঢাকা"?"Dhaka Metro":"Chattogram Metro",district:d,names:[metroLabel(d),d==="ঢাকা"?"Dhaka Metro":"Chattogram Metro"]});});
+  return geoRankItems(pool,raw);
 }
 function initGeoInputs(){
   document.querySelectorAll("input[data-geo]").forEach(input=>{
@@ -3800,7 +4059,9 @@ function initGeoInputs(){
     const renderList=()=>{
       const items=geoItemsFor(input);
       const isDist=input.dataset.geo==="district";
-      list.innerHTML='<div class="geo-count">'+(isDist?"মোট "+toBnNum(items.length)+"টি জেলা":"মোট "+toBnNum(items.length)+"টি উপজেলা")+" — ট্যাপ করে বাছুন</div>"
+      const totalItems=items.total!=null?items.total:items.length;
+      list.innerHTML='<div class="geo-count">'+(isDist?"মোট "+toBnNum(totalItems)+"টি জেলা":"মোট "+toBnNum(totalItems)+"টি উপজেলা")
+        +(totalItems>items.length?" — প্রথম "+toBnNum(items.length)+"টি দেখানো হলো":"")+" — ট্যাপ করে বাছুন</div>"
         +(items.length?items.map(x=>'<button type="button" class="geo-item" data-bn="'+esc(x.bn)+'" data-district="'+esc(x.district)+'">'
             +'<span>'+esc(x.bn)+' <span class="gen">('+esc(x.en)+')</span></span>'
             +(!isDist?'<span class="gdist">'+esc(x.district)+'</span>':'')+'</button>').join("")
@@ -3838,7 +4099,7 @@ function initGeoInputs(){
   });
 }
 function resetSearch(){
-  searchGroup="";$("sDistrict").value="";$("sUpazila").value="";$("sReady").checked=false;renderSearch();
+  searchGroup="";if($("sName"))$("sName").value="";$("sDistrict").value="";$("sUpazila").value="";$("sReady").checked=false;renderSearch();
 }
 
 
@@ -3846,9 +4107,10 @@ const DEMO = !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.indexOf("YOUR_")=
 let db=null, auth=null, isAdmin=false, dataLoaded=false, connected=false;
 let dataError=false;
 let donors={}, requests={}, feedbacks={}, coordinators={}, coordApps={}, volunteers={}, emergencyContacts={}, emergencyApps={}, photoApps={};
+let coordDataLoaded=false, autoMergeRunning=false, autoMergeTried={};
 const photoCache={}, photoPending={}, demoPhotos={};
 let searchGroup="", myDonorId=null, editDonorId=null, editCoordId=null, csvRows=null, deferredInstall=null;
-let settingsDriveUrl="", currentIdCard=null, editEmergencyId=null, lastPostedRequest=null, currentPoster=null, numCat="all";
+let settingsDriveUrl="", settingsFacebookUrl="", currentIdCard=null, editEmergencyId=null, lastPostedRequest=null, currentPoster=null, numCat="all";
 const photoPick={r:null,ca:null,m:null};
 
 function daysAgoISO(n){const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);}
@@ -3885,13 +4147,14 @@ function loadDemo(){
     demona1:{name:"ডা. ডেমো সাকিব (শিশু)",number:"01512345695",category:"doctor",district:"সিলেট",upazila:"সিলেট সদর",area:"",note:"চেম্বার বিকাল ৪টা–৮টা",createdAt:Date.now()-3600e3}
   };
   coordinators={
-    democ1:{name:"মোহাম্মদ জেসমুল হাসান",mobile:"01812345690",district:"চট্টগ্রাম",upazila:"হাটহাজারী",area:"কাটাখালী",note:"",createdAt:Date.now()-86400e3},
-    democ2:{name:"আরিফুল ইসলাম",mobile:"01712345691",district:"চট্টগ্রাম",upazila:"রাউজান",area:"",note:"",createdAt:Date.now()-86000e3},
+    democ1:{name:"মোহাম্মদ সোহেল",mobile:"01812345671",group:"O+",district:"চট্টগ্রাম",upazila:"হাটহাজারী",area:"কাটাখালী",note:"",createdAt:Date.now()-86400e3},
+    democ2:{name:"আরিফুল ইসলাম",mobile:"01712345691",group:"B+",district:"চট্টগ্রাম",upazila:"রাউজান",area:"",note:"",createdAt:Date.now()-86000e3},
     democ3:{name:"শাহাদাত হোসেন",mobile:"01912345692",district:"ঢাকা",upazila:"মিরপুর",area:"",note:"",createdAt:Date.now()-85000e3},
     democ4:{name:"রুমানা আক্তার",mobile:"01612345693",district:"কুমিল্লা",upazila:"কুমিল্লা সদর",area:"",note:"",createdAt:Date.now()-84000e3}
   };
+  coordDataLoaded=true;
   coordApps={
-    demoa1:{name:"কামরুল হাসান",mobile:"01512345694",district:"চট্টগ্রাম",upazila:"পটিয়া",area:"",note:"৩ বছর ধরে রক্তদাতা খুঁজে দিই",createdAt:Date.now()-3600e3}
+    demoa1:{name:"কামরুল হাসান",mobile:"01512345694",group:"A+",district:"চট্টগ্রাম",upazila:"পটিয়া",area:"",note:"৩ বছর ধরে রক্তদাতা খুঁজে দিই",createdAt:Date.now()-3600e3}
   };
   volunteers={
     demov1:{name:"সাইফুল ইসলাম",mobile:"01312345695",district:"চট্টগ্রাম",upazila:"হাটহাজারী",area:"",works:"রক্তদাতা খুঁজে দেওয়া, জরুরি অনুরোধ শেয়ার করা",time:"সন্ধ্যার পর",note:"",createdAt:Date.now()-7200e3},
@@ -3958,8 +4221,6 @@ function initCaptchas(){
   mountCaptcha("reg","regBtn");mountCaptcha("req","reqBtn");
   mountCaptcha("ca","caBtn");mountCaptcha("v","vBtn");
   mountCaptcha("na","naBtn");mountCaptcha("f","fBtn");
-  const chatBox=$("chatIdBox");
-  if(chatBox&&!$("capBox-chat")){chatBox.insertAdjacentHTML("beforeend",captchaBoxHTML("chat"));newCaptcha("chat");}
 }
 function checkCaptcha(key,errId){
   const st=captchaState[key],inp=$("capA-"+key);
@@ -4026,18 +4287,20 @@ function donorCsvText(){
     return [id,memberIdFor(id,d),d.name,d.mobile,d.group,d.gender||"",d.district,d.upazila,d.area||"",
       d.lastDonation||"",d.neverDonated?"yes":"",d.available===false?"no":"yes",
       d.photoId||"",d.photoUrl||"",d.createdAt?new Date(d.createdAt).toISOString():"",
-      d.updatedAt?new Date(d.updatedAt).toISOString():""];});
-  return makeCsv(["ID","Member ID","Name","Mobile","Blood Group","Gender","District","Upazila","Area","Last Donation Date","Never Donated","Available","Photo ID","Photo URL","Created At","Updated At"],rows);
+      d.updatedAt?new Date(d.updatedAt).toISOString():"",
+      donorIsCoordinator(id,d)?"yes":"",d.coordinatorId||""];});
+  return makeCsv(["ID","Member ID","Name","Mobile","Blood Group","Gender","District","Upazila","Area","Last Donation Date","Never Donated","Available","Photo ID","Photo URL","Created At","Updated At","Is Coordinator","Coordinator ID"],rows);
 }
 function coordinatorCsvText(){
   const rows=Object.keys(coordinators).map(id=>{const c=coordinators[id];
-    return [id,memberIdFor(id,c),c.name,c.mobile,c.district,c.upazila,c.area||"",c.note||"",
-      c.photoId||"",c.photoUrl||"",c.createdAt?new Date(c.createdAt).toISOString():""];});
-  return makeCsv(["ID","Member ID","Name","Mobile","District","Upazila","Area","Note","Photo ID","Photo URL","Created At"],rows);
+    return [id,memberIdFor(id,c),c.name,c.mobile,c.group||"",c.district,c.upazila,c.area||"",c.note||"",
+      c.photoId||"",c.photoUrl||"",c.createdAt?new Date(c.createdAt).toISOString():"",
+      c.donorId||coordDonorKey(id,c)||""];});
+  return makeCsv(["ID","Member ID","Name","Mobile","Blood Group","District","Upazila","Area","Note","Photo ID","Photo URL","Created At","Donor ID"],rows);
 }
 function jsonBackupText(){
   const withPhoto=Object.values(donors).filter(d=>d.photoId||d.photoUrl).length;
-  return JSON.stringify({app:"blood.lagbe",version:"v3.4",exportedAt:new Date().toISOString(),
+  return JSON.stringify({app:"blood.lagbe",version:"v3.10",exportedAt:new Date().toISOString(),
     note:"Photo data not included (photos alada node-e thake). Donors with photo: "+withPhoto,
     counts:{donors:Object.keys(donors).length,requests:Object.keys(requests).length,
       coordinators:Object.keys(coordinators).length,emergencyContacts:Object.keys(emergencyContacts).length,
@@ -4066,15 +4329,33 @@ function adminBulkDelete(kind){
   const ids=bulkCheckedIds(kind);
   if(!ids.length){toast("আগে ☑️ দিয়ে বাছুন");return;}
   const label={donors:"ডোনার",requests:"অনুরোধ",feedback:"অভিযোগ/পরামর্শ"}[kind]||kind;
-  if(!confirm(toBnNum(ids.length)+"টি "+label+" মুছে ফেলবেন? এটা ফেরত আনা যাবে না।"))return;
+  const linkedCoords=kind==="donors"?ids.map(id=>{
+    const d=donors[id];if(!d)return null;
+    return (d.coordinatorId&&coordinators[d.coordinatorId])?d.coordinatorId:findCoordKeyByMobile(d.mobile);
+  }).filter(Boolean):[];
+  const warn=linkedCoords.length
+    ?"\n⚠️ এদের মধ্যে "+toBnNum(linkedCoords.length)+" জন কো-অর্ডিনেটর — তাদের পদ থাকবে, শুধু ডোনার তালিকা থেকে নাম যাবে।":"";
+  if(!confirm(toBnNum(ids.length)+"টি "+label+" মুছে ফেলবেন? এটা ফেরত আনা যাবে না।"+warn))return;
   const node={donors:"donors",requests:"requests",feedback:"feedback"}[kind];
   if(DEMO){
-    ids.forEach(id=>{if(kind==="donors"){delete donors[id];deletePhoto(id);}
+    ids.forEach(id=>{if(kind==="donors"){
+        const d=donors[id],ck=d?((d.coordinatorId&&coordinators[d.coordinatorId])?d.coordinatorId:findCoordKeyByMobile(d.mobile)):null;
+        if(d&&d.photoId===id&&(!ck||coordinators[ck].photoId!==id))deletePhoto(id);
+        delete donors[id];if(d)coordKeysByMobile(d.mobile).forEach(k=>delete coordinators[k].donorId);}
       else if(kind==="requests")delete requests[id];else delete feedbacks[id];});
     renderAll();toast(toBnNum(ids.length)+"টি মুছে গেছে 🗑️");return;
   }
-  const upd={};ids.forEach(id=>{upd[id]=null;if(kind==="donors")deletePhoto(id);});
-  db.ref(node).update(upd).then(()=>toast(toBnNum(ids.length)+"টি মুছে গেছে 🗑️"))
+  const upd={};
+  ids.forEach(id=>{
+    upd[node+"/"+id]=null;
+    if(kind==="donors"){
+      const d=donors[id];
+      const ck=d?((d.coordinatorId&&coordinators[d.coordinatorId])?d.coordinatorId:findCoordKeyByMobile(d.mobile)):null;
+      if(d&&d.photoId===id&&(!ck||coordinators[ck].photoId!==id))deletePhoto(id);
+      if(d)coordKeysByMobile(d.mobile).forEach(k=>{upd["coordinators/"+k+"/donorId"]=null;});
+    }
+  });
+  db.ref().update(upd).then(()=>toast(toBnNum(ids.length)+"টি মুছে গেছে 🗑️"))
     .catch(()=>toast("মোছা হয়নি — আবার চেষ্টা করুন"));
 }
 function adminDeleteExpiredRequests(){
@@ -4193,12 +4474,73 @@ function fillSelect(id,options,placeholder){
 }
 function initForms(){
   initGeoInputs();initCaptchas();
-  ["rGroup","qGroup","mGroup","eGroup"].forEach(id=>fillSelect(id,GROUPS,"গ্রুপ বাছুন"));
+  ["rGroup","qGroup","mGroup","eGroup","caGroup","acGroup"].forEach(id=>fillSelect(id,GROUPS,"গ্রুপ বাছুন"));
   $("searchGroups").innerHTML=GROUPS.map(g=>'<button type="button" class="gchip" data-g="'+g+'" onclick="pickSearchGroup(\''+g+'\')"><b>'+g+'</b><span>খুঁজুন</span></button>').join("");
   const today=new Date().toISOString().slice(0,10);
-  $("rLast").max=today;$("mLast").max=today;$("eLast").max=today;$("qDate").min=today;
+  $("rLast").max=today;$("mLast").max=today;$("eLast").max=today;$("qDate").min=today;if($("caLast"))$("caLast").max=today;if($("acLast"))$("acLast").max=today;
 }
 function pickSearchGroup(g){searchGroup=(searchGroup===g?"":g);renderSearch();}
+
+/* ===== Coordinator = Donor: ek mobile = ek manush, ek Member ID =====
+   Coordinator approve/link hole donor talikay auto jog ba link hobe,
+   double ID hobe na, coordinator post thik thakbe. */
+function findDonorKeyByMobile(mobile){
+  const m=normMobile(mobile);
+  return Object.keys(donors).find(id=>normMobile(donors[id].mobile)===m)||null;
+}
+function findCoordKeyByMobile(mobile){
+  const m=normMobile(mobile);
+  return Object.keys(coordinators).find(id=>normMobile(coordinators[id].mobile)===m)||null;
+}
+function coordKeysByMobile(mobile){
+  const m=normMobile(mobile);
+  return Object.keys(coordinators).filter(id=>normMobile(coordinators[id].mobile)===m);
+}
+function donorIsCoordinator(donorKey,d){
+  if(!d)return false;
+  if(d.isCoordinator||d.coordinatorId)return true;
+  return !!findCoordKeyByMobile(d.mobile);
+}
+function coordDonorKey(coordKey,c){
+  if(!c)return null;
+  if(c.donorId&&donors[c.donorId])return c.donorId;
+  return findDonorKeyByMobile(c.mobile);
+}
+function coordIsLinked(coordKey,c){
+  const dk=coordDonorKey(coordKey,c);
+  if(!dk)return false;
+  const d=donors[dk];
+  return !!(c.donorId===dk&&d&&(d.isCoordinator||d.coordinatorId===coordKey)
+    &&memberIdFor(dk,d)===memberIdFor(coordKey,c));
+}
+/* Ekjon manusher merged record: donor + coordinator mile ek ID card */
+function mergedPerson(kind,key){
+  let donorKey=null,coordKey=null;
+  if(kind==="donor"){donorKey=key;const d=donors[key];
+    if(d)coordKey=(d.coordinatorId&&coordinators[d.coordinatorId])?d.coordinatorId:findCoordKeyByMobile(d.mobile);}
+  else{coordKey=key;const c=coordinators[key];
+    if(c)donorKey=coordDonorKey(key,c);}
+  const d=donorKey?donors[donorKey]:null, c=coordKey?coordinators[coordKey]:null;
+  if(!d&&!c)return null;
+  const base=d||c, other=d?c:null;
+  const rec=Object.assign({},other||{},base);
+  if(d&&c){
+    rec.name=d.name||c.name;rec.mobile=d.mobile||c.mobile;
+    rec.group=d.group||c.group||"";
+    rec.district=c.district||d.district;rec.upazila=c.upazila||d.upazila;
+    rec.area=c.area||d.area||"";
+    rec.photoId=d.photoId||c.photoId||"";rec.photoUrl=d.photoUrl||c.photoUrl||"";
+    rec.memberId=memberIdFor(donorKey,d);
+  }
+  return {donorKey:donorKey,coordKey:coordKey,donor:d,coord:c,rec:rec,
+    isDonor:!!d,isCoordinator:!!c,memberId:memberIdFor(donorKey||coordKey,rec)};
+}
+function personRoleBadges(mp){
+  let h="";
+  if(mp.isDonor)h+='<span class="id-role">🩸 রক্তদাতা</span> ';
+  if(mp.isCoordinator)h+='<span class="id-role">🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর</span>';
+  return h;
+}
 function donorCard(id,d){
   const r=readyInfo(d);
   const place=[d.upazila,d.district,d.area].filter(Boolean).join(", ");
@@ -4206,6 +4548,7 @@ function donorCard(id,d){
   return '<div class="donor">'+thumb+'<div class="info">'
     +'<div class="name-row"><span class="name">'+esc(d.name)+'</span><span class="ready yes" style="margin-top:0">'+esc(d.group)+'</span></div><div class="place">📍 '+esc(place)+'</div>'
     +'<span class="ready '+r.cls+'">'+esc(r.txt)+'</span>'+oldChip(d)
+    +(donorIsCoordinator(id,d)?'<span class="coord-badge">🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর</span>':"")
     +'<div class="actions"><a class="act call" href="tel:+88'+esc(d.mobile)+'">📞 কল করুন</a>'
     +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(d.mobile)+'">💬 WhatsApp</a>'
     +'<button class="act idcard" onclick="openIdCard(\'donor\',\''+id+'\')">🪪 ID কার্ড</button></div>'
@@ -4252,16 +4595,18 @@ function renderDashboard(){
 }
 function renderSearch(){
   document.querySelectorAll("#searchGroups .gchip").forEach(c=>c.classList.toggle("sel",c.dataset.g===searchGroup));
-  const dist=geoDistrictValue("sDistrict"), upaRaw=$("sUpazila").value.trim(), upa=geoUpazilaValue("sDistrict","sUpazila"), readyOnly=$("sReady").checked;
+  const distRaw=$("sDistrict").value.trim(), dist=geoDistrictValue("sDistrict"), upaRaw=$("sUpazila").value.trim(), readyOnly=$("sReady").checked;
+  const nameQ=placeKey($("sName")?$("sName").value:"");
   let list=Object.keys(donors).map(id=>[id,donors[id]]);
+  if(nameQ)list=list.filter(x=>placeKey(x[1].name).indexOf(nameQ)>=0);
   if(searchGroup)list=list.filter(x=>x[1].group===searchGroup);
-  if(dist&&dist!=="__invalid__")list=list.filter(x=>x[1].district===dist);
+  if(distRaw)list=list.filter(x=>placeDistrictMatches(x[1],distRaw));
   if(upaRaw)list=list.filter(x=>placeUpazilaMatches(x[1],(dist&&dist!=="__invalid__")?dist:"",upaRaw));
   if(readyOnly)list=list.filter(x=>readyInfo(x[1]).ready);
   list.sort((a,b)=>(readyInfo(b[1]).ready-readyInfo(a[1]).ready)||String(a[1].name).localeCompare(String(b[1].name),"bn"));
   const totalFound=list.length,shown=list.slice(0,50);
   $("searchResults").innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(totalFound)+' জন ডোনার পাওয়া গেছে</p>'
-    +(shown.length?shown.map(x=>donorCard(x[0],x[1])).join(""):'<div class="card empty"><span class="eic">🔍</span>এই খোঁজে কোনো ডোনার পাওয়া যায়নি।<br>জেলা বদলে বা "শুধু প্রস্তুত" বন্ধ করে আবার দেখুন।</div>')
+    +(shown.length?shown.map(x=>donorCard(x[0],x[1])).join(""):'<div class="card empty"><span class="eic">🔍</span>এই খোঁজে কোনো ডোনার পাওয়া যায়নি।<br>নাম দিয়ে খুঁজুন, জেলা/উপজেলা বদলান, বা "শুধু প্রস্তুত" বন্ধ করে দেখুন।<br><button type="button" class="big-btn ghost" style="margin-top:12px" onclick="resetSearch()">↺ সব filter মুছে আবার দেখুন</button></div>')
     +(totalFound>50?'<div class="card empty">প্রথম ৫০ জন দেখানো হলো — আরো আছে। জেলা/উপজেলা দিয়ে খুঁজলে ঠিক এলাকার ডোনার পাবেন।</div>':"");
 }
 let showExpiredReq=false;
@@ -4284,6 +4629,30 @@ function newRecordId(node){
   if(DEMO)return "demo"+Date.now()+Math.floor(Math.random()*99999);
   return db.ref(node).push().key;
 }
+/* v3.6: purono Rules Publish thakle notun field-e $other:false reject korte
+   pare — tokhon ekbar core field diye retry, jate donor/add hariye na jay. */
+const CORE_FIELDS={
+  donors:["name","mobile","group","gender","district","upazila","area","lastDonation","neverDonated","available","memberId","createdAt","photoId","photoUrl"],
+  requests:["patient","group","bags","hospital","district","upazila","neededDate","contactName","contactMobile","note","status","createdAt"],
+  feedback:["name","mobile","type","message","createdAt"],
+  coordinatorApplications:["name","mobile","district","upazila","area","note","createdAt","photoId","photoUrl"],
+  volunteers:["name","mobile","district","upazila","area","works","time","note","createdAt"],
+  emergencyApplications:["name","number","category","district","upazila","area","note","createdAt"]
+};
+function coreOnly(node,data){
+  const keep=CORE_FIELDS[node];if(!keep||!data)return null;
+  const out={};let dropped=false;
+  Object.keys(data).forEach(k=>{if(keep.indexOf(k)>=0)out[k]=data[k];else dropped=true;});
+  return dropped?out:null;
+}
+function saveFailMsg(e){
+  const c=String((e&&(e.code||e.message))||"");
+  if(/permission|denied/i.test(c))
+    return "সেভ হয়নি — অ্যাডমিনকে বলুন Firebase-এর নতুন Rules Publish করতে। Rules পুরনো থাকলে নতুন তথ্য আটকে যেতে পারে। আবার চেষ্টা করুন।";
+  if(/network|offline|unavailable/i.test(c))
+    return "সেভ হয়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+  return "সেভ হয়নি — আবার চেষ্টা করুন। ("+c+")";
+}
 function saveRecord(node,data,presetId){
   if(DEMO){const id=presetId||("demo"+Date.now()+Math.floor(Math.random()*999));
     if(node==="donors")donors[id]=data;else if(node==="requests")requests[id]=data;
@@ -4295,8 +4664,58 @@ function saveRecord(node,data,presetId){
     else if(node==="photoApplications")photoApps[id]=data;
     else feedbacks[id]=data;
     renderAll();return Promise.resolve(id);}
-  if(presetId)return db.ref(node+"/"+presetId).set(data).then(()=>presetId);
-  return db.ref(node).push(data).then(r=>r.key);
+  const write=d=>presetId?db.ref(node+"/"+presetId).set(d).then(()=>presetId)
+    :db.ref(node).push(d).then(r=>r.key);
+  return write(data).catch(e=>{
+    const core=coreOnly(node,data);
+    if(!core)throw e;
+    return write(core);
+  });
+}
+/* ===== v3.10: first-visit registration gate =====
+   Share link click kore notun visitor ele age ডোনার রেজিস্ট্রেশন করুন form,
+   registration holei app-e dhukbe. Ekbar hole ei phone-e ar gate asbe na.
+   Skip link nai — registration chara dhoka jabe na. QR ?id= / ?view= deep
+   link-eo age registration, tarpor oi card/page khulbe. Age registration
+   thaka mobile form-e dile chine niye dhukiye debe (duplicate hobe na).
+   Ei phone-e ekbar registration hole porer bar soja Home. */
+let gateActive=false;
+function isRegisteredDevice(){
+  try{return localStorage.getItem("blRegistered")==="1"||!!localStorage.getItem("blMyMemberId");}
+  catch(e){return false;}
+}
+function markRegistered(){try{localStorage.setItem("blRegistered","1");}catch(e){}}
+function shouldShowGate(){
+  return !isRegisteredDevice();
+}
+function deepViewTarget(){
+  try{const p=new URLSearchParams(location.search);const v=p.get("view");
+    if(v&&$("view-"+v))return v;
+    if(p.get("group"))return "search";
+  }catch(e){}
+  return "home";
+}
+function afterGateEnter(){
+  enterApp(deepViewTarget());
+  openIdDeepLink();
+}
+function enterApp(view){
+  gateActive=false;
+  document.body.classList.remove("gate-mode");
+  const gi=$("gateIntro"),gh=$("gateHint");
+  if(gi)gi.style.display="none";
+  if(gh)gh.style.display="none";
+  go(view||"home",{replace:true,force:true});
+}
+function applyRegistrationGate(){
+  if(!shouldShowGate())return false;
+  gateActive=true;
+  document.body.classList.add("gate-mode");
+  const gi=$("gateIntro"),gh=$("gateHint");
+  if(gi)gi.style.display="block";
+  if(gh)gh.style.display="block";
+  go("register",{replace:true,force:true});
+  return true;
 }
 function registerDonor(){
   showMsg("regErr","");showMsg("regOk","");
@@ -4307,30 +4726,64 @@ function registerDonor(){
   if(!group)return showMsg("regErr","রক্তের গ্রুপ বাছুন।");
   const geo=validateGeo("rDistrict","rUpazila","regErr",{districtRequired:true,upazilaRequired:true});
   if(!geo)return;
+  if(!DEMO&&!dataLoaded)return showMsg("regErr","ডাটা লোড হচ্ছে — কয়েক সেকেন্ড অপেক্ষা করে আবার রেজিস্ট্রেশন চাপুন।");
   const district=geo.district,upazila=geo.upazila;
-  if(Object.values(donors).some(d=>normMobile(d.mobile)===mobile))
-    return showMsg("regErr","এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন আছে। তথ্য বদলাতে আরও → আমার তথ্য আপডেট-এ যান।");
+  const existDonorKey=findDonorKeyByMobile(mobile);
+  const coordKey=findCoordKeyByMobile(mobile);
+  if(existDonorKey&&gateActive){
+    const ex=donors[existDonorKey];
+    markRegistered();rememberMyIdentity(ex.name,ex.group,memberIdFor(existDonorKey,ex));
+    showMsg("regOk","✅ এই মোবাইল নম্বরে আগেই রেজিস্ট্রেশন আছে — অ্যাপে ঢুকছেন…");
+    toast("আগেই রেজিস্ট্রেশন আছে ✅");
+    setTimeout(afterGateEnter,900);
+    return;
+  }
+  if(existDonorKey)
+    return showMsg("regErr",coordKey
+      ?"আপনি কো-অর্ডিনেটর হিসেবে আছেন এবং ডোনার তালিকায়ও আপনার নাম আছে — আবার নিবন্ধন লাগবে না। ID কার্ড একটাই, \"আমার ID কার্ড\" থেকে দেখুন।"
+      :"এই মোবাইল নম্বর দিয়ে আগেই নিবন্ধন আছে। তথ্য বদলাতে আরও → আমার তথ্য আপডেট-এ যান।");
   if(!formRateOk("reg",3,3600e3,"regErr",RATE_MSG))return;
   if(!checkCaptcha("reg","regErr"))return;
   const never=$("rNever").checked;
+  const coordRec=coordKey?coordinators[coordKey]:null;
   const data={name:name,mobile:mobile,group:group,gender:genderEl?genderEl.value:"",district:district,upazila:upazila,
     area:geoArea(geo,$("rArea").value),lastDonation:never?"":$("rLast").value,neverDonated:never,
-    available:$("rAvail").checked,memberId:newMemberId(),createdAt:Date.now(),updatedAt:Date.now()};
+    available:$("rAvail").checked,
+    memberId:coordRec?memberIdFor(coordKey,coordRec):newMemberId(),
+    createdAt:Date.now(),updatedAt:Date.now()};
+  if(coordKey){data.isCoordinator=true;data.coordinatorId=coordKey;}
   $("regBtn").disabled=true;
   const newId=newRecordId("donors");
   if(photoPick.r&&!getDriveEndpoint())data.photoId=newId;
+  else if(coordRec&&coordRec.photoId&&!photoPick.r)data.photoId=coordRec.photoId;
+  else if(coordRec&&coordRec.photoUrl&&!photoPick.r)data.photoUrl=coordRec.photoUrl;
   const prePhoto=(photoPick.r&&getDriveEndpoint())
     ? preparePhoto("r",data.memberId).then(ph=>{Object.assign(data,ph.fields);return ph;})
     : Promise.resolve(null);
   prePhoto.then(prePh=>saveRecord("donors",data,newId).then(id=>{
     return (prePh?Promise.resolve(prePh):savePhotoForRecord("r",id,data.memberId)).then(ph=>{
-      formRateRecord("reg");newCaptcha("reg");showMsg("regOk","✅ ধন্যবাদ "+name+"! আপনার নিবন্ধন হয়ে গেছে। আপনার Smart ID: "+data.memberId+ph.note);showInstallCard("regInstall");
+      formRateRecord("reg");newCaptcha("reg");rememberMyIdentity(name,group,data.memberId);markRegistered();
+      const waitLocal=DEMO?Promise.resolve(true):new Promise(res=>{
+        let n=0;const iv=setInterval(()=>{n++;
+          if(donors[id]){clearInterval(iv);res(true);}
+          else if(n>=15){clearInterval(iv);res(false);}},200);});
+      return waitLocal.then(seen=>{
+      showMsg("regOk",(coordKey
+        ?"✅ আপনি কো-অর্ডিনেটর হিসেবে আছেন, ডোনার তালিকায়ও যোগ করা হয়েছে। ID কার্ড একটাই: "+data.memberId
+        :"✅ ধন্যবাদ "+name+"! আপনার নিবন্ধন হয়ে গেছে। আপনার Smart ID: "+data.memberId)
+        +(seen?" ড্যাশবোর্ডে যোগ হয়েছে।":" সার্ভারে সেভ হয়েছে, তালিকায় দেখাতে একটু সময় লাগতে পারে — পেজ আবার খুলে দেখুন।")+ph.note);
+      showInstallCard("regInstall");
       toast("নিবন্ধন হয়ে গেছে ✅");
       ["rName","rMobile","rUpazila","rArea","rLast"].forEach(id=>$(id).value="");
       $("rGroup").value="";$("rDistrict").value="";clearPhoto("r");
-      setTimeout(()=>openIdCard("donor",id),700);
+      const wasGate=gateActive;
+      if(wasGate)afterGateEnter();
+      let idParam=false;
+      try{idParam=!!new URLSearchParams(location.search).get("id");}catch(e){}
+      if(!wasGate||!idParam)setTimeout(()=>openIdCard("donor",id),700);
+      });
     });
-  })).catch(e=>showMsg("regErr","সেভ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  })).catch(e=>showMsg("regErr",saveFailMsg(e)))
   .finally(()=>$("regBtn").disabled=false);
 }
 function postRequest(){
@@ -4351,7 +4804,7 @@ function postRequest(){
   if(!checkCaptcha("req","reqErr"))return;
   const data={patient:$("qPatient").value.trim(),group:group,bags:bags,hospital:hospital,district:district,
     upazila:geo.upazila,neededDate:date,contactName:cName,contactMobile:cMobile,
-    note:(geo.thana?"এলাকা: "+geo.thana+"। ":"")+$("qNote").value.trim(),status:"active",createdAt:Date.now()};
+    note:((geo.thana?"এলাকা: "+geo.thana+"। ":"")+$("qNote").value.trim()).slice(0,500),status:"active",createdAt:Date.now()};
   $("reqBtn").disabled=true;
   const reqId=newRecordId("requests");markOwnRequest(reqId);
   saveRecord("requests",data,reqId).then(id=>{
@@ -4359,12 +4812,12 @@ function postRequest(){
     showMsg("reqOk","✅ অনুরোধ পোস্ট হয়ে গেছে।");showInstallCard("reqInstall");
     toast("অনুরোধ পোস্ট হয়েছে 🚨");
     setTimeout(()=>openMatch(id),500);
-  }).catch(e=>showMsg("reqErr","পোস্ট হয়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  }).catch(e=>showMsg("reqErr",saveFailMsg(e)))
   .finally(()=>$("reqBtn").disabled=false);
 }
 function sendFeedback(){
   showMsg("fErr","");showMsg("fOk","");
-  const msg=$("fMsg").value.trim();
+  const msg=$("fMsg").value.trim().slice(0,2000);
   if(!msg)return showMsg("fErr","বিস্তারিত লিখুন।");
   const mob=$("fMobile").value.trim();
   if(mob&&!validMobile(mob))return showMsg("fErr","মোবাইল নম্বর ঠিক করে দিন, বা খালি রাখুন।");
@@ -4384,7 +4837,7 @@ function sendFeedback(){
       $("fSuccess").scrollIntoView({behavior:"smooth"});
       $("fMsg").value="";toast("অ্যাডমিনের কাছে পাঠানো হয়েছে ✅");
     })
-    .catch(e=>showMsg("fErr","পাঠানো যায়নি — আবার চেষ্টা করুন।"));
+    .catch(e=>showMsg("fErr",saveFailMsg(e)));
 }
 function searchMyId(){
   showMsg("idSearchErr","");
@@ -4412,17 +4865,26 @@ function searchMyId(){
     box.innerHTML='<div class="card empty"><span class="eic">🪪</span>পাওয়া যায়নি।<br>মোবাইল নম্বর বা Member ID ঠিকমতো লিখেছেন কিনা দেখুন। নাম দিয়ে খুঁজলে নামের বানান মিলিয়ে আবার চেষ্টা করুন।</div>';
     return;
   }
-  const total=hits.length;hits=hits.slice(0,50);
+  /* Coordinator + Donor eki manush hole ekta result, ekta ID card (double na) */
+  const seenMobile={},persons=[];
+  hits.forEach(x=>{
+    const m=normMobile(x.rec.mobile);
+    if(m&&seenMobile[m])return;
+    if(m)seenMobile[m]=1;
+    persons.push(mergedPerson(x.kind,x.key));
+  });
+  const total=persons.length;const shownPersons=persons.slice(0,50);
   box.innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(total)+' জন পাওয়া গেছে — নিজের নামে চাপ দিলে ID কার্ড খুলবে</p>'
-    +hits.map(x=>{
-      const r=x.rec,place=[r.upazila,r.district].filter(Boolean).join(", ");
-      const badge=x.kind==="donor"?esc(r.group||""):"🧑‍🤝‍🧑";
-      const role=x.kind==="donor"?"রক্তদাতা":"উপজেলা কো-অর্ডিনেটর";
+    +shownPersons.map(mp=>{
+      const r=mp.rec,place=[r.upazila,r.district].filter(Boolean).join(", ");
+      const badge=esc(r.group||"")||"🧑‍🤝‍🧑";
+      const role=(mp.isDonor?"🩸 রক্তদাতা":"")+(mp.isDonor&&mp.isCoordinator?" + ":"")+(mp.isCoordinator?"🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর":"");
+      const openKind=mp.donorKey?"donor":"coordinator",openKey=mp.donorKey||mp.coordKey;
       return '<div class="donor"><div class="badge-group">'+badge+'</div><div class="info">'
         +'<div class="name">'+esc(r.name)+'</div>'
         +'<div class="place">'+role+' • 📍 '+esc(place)+'</div>'
-        +'<div class="place">📱 '+esc(r.mobile)+' • ID: '+esc(memberIdFor(x.key,r))+'</div>'
-        +'<div class="actions"><button class="act idcard" onclick="openIdCard(\''+x.kind+'\',\''+x.key+'\')">🪪 ID কার্ড দেখুন</button></div>'
+        +'<div class="place">📱 '+esc(r.mobile)+' • ID: '+esc(mp.memberId)+'</div>'
+        +'<div class="actions"><button class="act idcard" onclick="openIdCard(\''+openKind+'\',\''+openKey+'\')">🪪 ID কার্ড দেখুন</button></div>'
         +'</div></div>';
     }).join("")
     +(total>50?'<p class="muted">প্রথম ৫০ জন দেখানো হলো — মোবাইল নম্বর বা Member ID দিয়ে খুঁজলে ঠিক নিজের কার্ড পাবেন।</p>':"");
@@ -4433,7 +4895,7 @@ function findMyDonor(){
   if(!validMobile(mobile))return showMsg("mErr","সঠিক মোবাইল নম্বর দিন।");
   const found=Object.keys(donors).find(id=>normMobile(donors[id].mobile)===mobile);
   if(!found)return showMsg("mErr","এই নম্বরে কোনো ডোনার পাওয়া যায়নি। নম্বর ঠিক আছে কিনা দেখুন।");
-  myDonorId=found;const d=donors[found];
+  myDonorId=found;const d=donors[found];rememberMyIdentity(d.name,d.group,memberIdFor(found,d));markRegistered();
   $("mName").value=d.name||"";$("mGroup").value=d.group||"";$("mDistrict").value=d.district||"";
   $("mUpazila").value=d.upazila||"";$("mArea").value=d.area||"";$("mLast").value=d.lastDonation||"";
   $("mAvail").checked=d.available!==false;
@@ -4495,9 +4957,12 @@ function coordinatorCard(id,c,admin){
   const cthumb=c.photoUrl?'<img class="thumb" src="'+esc(c.photoUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
     :(c.photoId?'<img class="thumb" data-lazy-photo="'+esc(c.photoId)+'" alt="" style="display:none"><div class="avatar">'+initial+'</div>'
     :'<div class="avatar">'+initial+'</div>');
+  const linkedDonorKey=coordDonorKey(id,c);
+  const grp=c.group||(linkedDonorKey&&donors[linkedDonorKey]?donors[linkedDonorKey].group:"");
   let h='<div class="donor coord-card">'+cthumb+'<div class="info">'
-    +'<div class="name">'+esc(c.name)+'</div><div class="place">📍 '+esc(place)+'</div>'
+    +'<div class="name-row"><span class="name">'+esc(c.name)+'</span>'+(grp?'<span class="ready yes" style="margin-top:0">'+esc(grp)+'</span>':"")+'</div><div class="place">📍 '+esc(place)+'</div>'
     +'<span class="coord-badge">🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর</span>'
+    +(linkedDonorKey?'<span class="coord-badge" style="background:#ffe3e3;color:#a00d24">🩸 রক্তদাতা</span>':"")
     +(c.note?'<div class="place">'+esc(c.note)+'</div>':"")
     +'<div class="actions"><a class="act call" href="tel:+88'+esc(c.mobile)+'">📞 কল করুন</a>'
     +'<a class="act wa" target="_blank" rel="noopener" href="https://wa.me/88'+esc(c.mobile)+'">💬 WhatsApp</a>'
@@ -4517,10 +4982,10 @@ function hydrateLazyPhotos(root){
   });
 }
 function renderCoordinators(){
-  const dist=geoDistrictValue("cDistrict"), upaRaw=$("cUpazila")?$("cUpazila").value.trim():"", upa=geoUpazilaValue("cDistrict","cUpazila");
+  const distRaw=$("cDistrict")?$("cDistrict").value.trim():"", dist=geoDistrictValue("cDistrict"), upaRaw=$("cUpazila")?$("cUpazila").value.trim():"";
   if(!DEMO&&!dataLoaded){$("coordinatorList").innerHTML=dataError?'<div class="empty">⚠️ ডাটা লোড হয়নি — Firebase Rules Publish করা আছে কিনা দেখুন।</div>':'<div class="skel"></div><div class="skel"></div>';return;}
   let list=Object.keys(coordinators).map(id=>[id,coordinators[id]]);
-  if(dist&&dist!=="__invalid__")list=list.filter(x=>x[1].district===dist);
+  if(distRaw)list=list.filter(x=>placeDistrictMatches(x[1],distRaw));
   if(upaRaw)list=list.filter(x=>placeUpazilaMatches(x[1],(dist&&dist!=="__invalid__")?dist:"",upaRaw));
   list.sort((a,b)=>String(a[1].district).localeCompare(String(b[1].district),"bn")||String(a[1].upazila).localeCompare(String(b[1].upazila),"bn"));
   $("coordinatorList").innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর</p>'
@@ -4531,8 +4996,11 @@ function renderCoordinators(){
 function applyCoordinator(){
   showMsg("caErr","");showMsg("caOk","");
   const name=$("caName").value.trim(),mobile=normMobile($("caMobile").value);
+  const group=$("caGroup")?$("caGroup").value:"";
+  const genderEl=document.querySelector('input[name="caGender"]:checked');
   if(!name)return showMsg("caErr","আপনার পুরো নাম লিখুন।");
   if(!validMobile(mobile))return showMsg("caErr","সঠিক মোবাইল নম্বর দিন (01 দিয়ে শুরু, ১১ সংখ্যা)।");
+  if(!group)return showMsg("caErr","রক্তের গ্রুপ বাছুন — কো-অর্ডিনেটর হলে আপনি নিজেই ডোনার তালিকায়ও থাকবেন।");
   const geo=validateGeo("caDistrict","caUpazila","caErr",{districtRequired:true,upazilaRequired:true});
   if(!geo)return;
   const district=geo.district,upazila=geo.upazila;
@@ -4540,31 +5008,53 @@ function applyCoordinator(){
     return showMsg("caErr","এই মোবাইল নম্বর দিয়ে আগেই কো-অর্ডিনেটর আছেন।");
   if(!formRateOk("ca",3,24*3600e3,"caErr",RATE_MSG))return;
   if(!checkCaptcha("ca","caErr"))return;
-  const data={name:name,mobile:mobile,district:district,upazila:upazila,area:geoArea(geo,$("caArea").value),
-    note:$("caNote").value.trim(),memberId:newMemberId(),createdAt:Date.now(),updatedAt:Date.now()};
+  const existDonorKey=findDonorKeyByMobile(mobile);
+  const donorKey=existDonorKey||newRecordId("donors");
+  const data={name:name,mobile:mobile,group:group,gender:genderEl?genderEl.value:"",
+    lastDonation:$("caLast")?$("caLast").value:"",neverDonated:!($("caLast")&&$("caLast").value),
+    district:district,upazila:upazila,area:geoArea(geo,$("caArea").value),
+    note:$("caNote").value.trim(),donorId:donorKey,
+    memberId:existDonorKey?memberIdFor(existDonorKey,donors[existDonorKey]):newMemberId(),
+    existingDonor:!!existDonorKey,createdAt:Date.now(),updatedAt:Date.now()};
   $("caBtn").disabled=true;
   const newId=newRecordId("coordinatorApplications");
-  if(photoPick.ca&&!getDriveEndpoint())data.photoId=newId;
+  /* Apply korlei donor talikay auto joma: age donor thakle duplicate na,
+     na thakle ekhoni donor record toiri. Coordinator post admin onumodon-e. */
+  if(photoPick.ca&&!getDriveEndpoint())data.photoId=existDonorKey?newId:donorKey;
   const prePhoto=(photoPick.ca&&getDriveEndpoint())
     ? preparePhoto("ca",data.memberId).then(ph=>{Object.assign(data,ph.fields);return ph;})
     : Promise.resolve(null);
-  prePhoto.then(prePh=>saveRecord("coordinatorApplications",data,newId).then(id=>{
-    return (prePh?Promise.resolve(prePh):savePhotoForRecord("ca",id,data.memberId)).then(ph=>{
-      formRateRecord("ca");newCaptcha("ca");
+  prePhoto.then(prePh=>{
+    const donorData=existDonorKey?null:{name:name,mobile:mobile,group:group,
+      gender:data.gender,district:district,upazila:upazila,area:data.area,
+      lastDonation:data.lastDonation,neverDonated:data.neverDonated,available:true,
+      memberId:data.memberId,createdAt:Date.now(),updatedAt:Date.now()};
+    if(donorData){
+      if(data.photoId)donorData.photoId=data.photoId;
+      if(data.photoUrl)donorData.photoUrl=data.photoUrl;
+    }
+    const donorSave=donorData?saveRecord("donors",donorData,donorKey):Promise.resolve(donorKey);
+    return donorSave.then(()=>saveRecord("coordinatorApplications",data,newId)).then(id=>{
+    return (prePh?Promise.resolve(prePh):savePhotoForRecord("ca",data.photoId||id,data.memberId)).then(ph=>{
+      formRateRecord("ca");newCaptcha("ca");markRegistered();rememberMyIdentity(name,group,data.memberId);
       showMsg("caOk","");
       $("caSuccess").innerHTML='<div class="success-card"><div class="big-tick">✓</div>'
         +'<h3>ধন্যবাদ, '+esc(name)+'!</h3>'
         +'<svg class="ecg" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 H70 L86 13 L96 4 L108 22 L118 13 H190 L206 13 L216 4 L228 22 L238 13 H320"/></svg>'
         +'<p><b>'+esc(upazila)+', '+esc(district)+'</b> উপজেলার কো-অর্ডিনেটর হওয়ার আবেদন অ্যাডমিনের কাছে পৌঁছে গেছে।'+esc(ph.note)+'</p>'
-        +'<div class="next">➡️ এরপর যা হবে: অ্যাডমিন যাচাই করে অনুমোদন করলে উপজেলা কো-অর্ডিনেটর তালিকায় আপনার নাম, ছবি ও মোবাইল নম্বর আসবে। দরকার হলে অ্যাডমিন আপনার নম্বরে কল করবেন।</div>'
+        +'<div class="next">➡️ এরপর যা হবে: অ্যাডমিন যাচাই করে অনুমোদন করলে উপজেলা কো-অর্ডিনেটর তালিকায় আপনার নাম, ছবি ও মোবাইল নম্বর আসবে। '
+        +(data.existingDonor?"আপনি আগেই ডোনার তালিকায় আছেন — ডুপ্লিকেট হয়নি, ID কার্ড একটাই থাকবে। কো-অর্ডিনেটর অনুমোদন বাকি।"
+          :"✅ ডোনার তালিকায় আপনার নাম এখনই যোগ হয়ে গেছে। কো-অর্ডিনেটর অনুমোদন বাকি — অনুমোদন হলে একই ID কার্ডে দুটো পদই দেখাবে।")
+        +' দরকার হলে অ্যাডমিন আপনার নম্বরে কল করবেন।</div>'
         +'<button class="big-btn" onclick="shareApp()">📤 অ্যাপটা Share করুন</button>'
         +'<button class="big-btn" onclick="go(\'home\')">🏠 হোমে ফিরুন</button></div>';
       $("caSuccess").scrollIntoView({behavior:"smooth"});
       toast("আবেদন পাঠানো হয়েছে ✅");
-      ["caName","caMobile","caUpazila","caArea","caNote"].forEach(id=>$(id).value="");
-      $("caDistrict").value="";clearPhoto("ca");
+      ["caName","caMobile","caUpazila","caArea","caNote","caLast"].forEach(id=>{if($(id))$(id).value="";});
+      $("caDistrict").value="";if($("caGroup"))$("caGroup").value="";clearPhoto("ca");
     });
-  })).catch(e=>showMsg("caErr","আবেদন পাঠানো যায়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+    });
+  }).catch(e=>showMsg("caErr",saveFailMsg(e)))
   .finally(()=>$("caBtn").disabled=false);
 }
 /* ===== কাজ করতে আগ্রহী — আমি আমার এলাকায় কাজ করতে চাই (স্বেচ্ছাসেবী) ===== */
@@ -4590,7 +5080,7 @@ function submitVolunteer(){
     ["vName","vMobile","vUpazila","vArea","vTime","vNote"].forEach(id=>$(id).value="");
     $("vDistrict").value="";
     document.querySelectorAll("#vWorks input:checked").forEach(i=>i.checked=false);
-  }).catch(e=>showMsg("vErr","পাঠানো যায়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  }).catch(e=>showMsg("vErr",saveFailMsg(e)))
   .finally(()=>$("vBtn").disabled=false);
 }
 
@@ -4605,16 +5095,22 @@ function newMemberId(){
   do{
     id="BL-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
     tries++;
-  }while(tries<20&&(Object.keys(donors).some(k=>memberIdFor(k,donors[k])===id)
-    ||Object.keys(coordinators).some(k=>memberIdFor(k,coordinators[k])===id)));
+  }while(tries<20&&(Object.keys(donors).some(k=>memberIdFor(k,donors[k])===id||donors[k].altMemberId===id)
+    ||Object.keys(coordinators).some(k=>memberIdFor(k,coordinators[k])===id||coordinators[k].altMemberId===id)));
   return id;
 }
 function findByMemberId(mid){
   mid=String(mid||"").trim().toUpperCase();if(!mid)return null;
-  let k=Object.keys(donors).find(x=>memberIdFor(x,donors[x]).toUpperCase()===mid);
+  const match=(key,rec)=>memberIdFor(key,rec).toUpperCase()===mid
+    ||String(rec.altMemberId||"").toUpperCase()===mid;
+  let k=Object.keys(donors).find(x=>match(x,donors[x]));
   if(k)return{kind:"donor",key:k,rec:donors[k]};
-  k=Object.keys(coordinators).find(x=>memberIdFor(x,coordinators[x]).toUpperCase()===mid);
-  if(k)return{kind:"coordinator",key:k,rec:coordinators[k]};
+  k=Object.keys(coordinators).find(x=>match(x,coordinators[x]));
+  if(k){
+    const dk=coordDonorKey(k,coordinators[k]);
+    if(dk)return{kind:"donor",key:dk,rec:donors[dk]};
+    return{kind:"coordinator",key:k,rec:coordinators[k]};
+  }
   return null;
 }
 function idCardUrl(mid){
@@ -4626,13 +5122,15 @@ function qrSvg(text){
   return qr.createSvgTag({cellSize:5,margin:8,scalable:true});
 }
 function openIdCard(kind,key){
-  const rec=kind==="donor"?donors[key]:coordinators[key];
-  if(!rec){showIdWarning(key);return;}
-  const mid=memberIdFor(key,rec), url=idCardUrl(mid);
-  currentIdCard={kind:kind,key:key,rec:rec,memberId:mid,url:url};
+  const mp=mergedPerson(kind,key);
+  if(!mp){showIdWarning(key);return;}
+  const rec=mp.rec;
+  const mid=mp.memberId, url=idCardUrl(mid);
+  currentIdCard={kind:mp.donorKey?"donor":"coordinator",key:mp.donorKey||mp.coordKey,
+    donorKey:mp.donorKey,coordKey:mp.coordKey,isDonor:mp.isDonor,isCoordinator:mp.isCoordinator,
+    rec:rec,memberId:mid,url:url};
   const place=[rec.upazila,rec.district,rec.area].filter(Boolean).join(", ");
-  const role=kind==="donor"?"🩸 রক্তদাতা":"🧑‍🤝‍🧑 উপজেলা কো-অর্ডিনেটর";
-  const ready=kind==="donor"?readyInfo(rec):null;
+  const ready=mp.donor?readyInfo(mp.donor):null;
   const cachedPhoto=rec.photoId?photoCache[rec.photoId]:null;
   const photoSrc=rec.photoUrl||cachedPhoto||"";
   const photo=photoSrc
@@ -4642,10 +5140,10 @@ function openIdCard(kind,key){
     +'<div class="id-top"><img class="id-logo-img" src="'+LOGO_URI+'" alt="blood.lagbe logo"><div><div class="id-brand">blood.lagbe</div>'
     +'<div class="id-sub">Smart ID Card • রক্তদানে এগিয়ে আসুন, জীবন বাঁচান</div></div></div>'
     +'<div class="id-main">'+photo+'<div><div class="id-name">'+esc(rec.name)+'</div>'
-    +'<span class="id-role">'+role+'</span>'
+    +personRoleBadges(mp)
     +(rec.group?'<div class="id-group">'+esc(rec.group)+'</div>':'')
     +(ready?'<span class="ready '+ready.cls+'">'+esc(ready.txt)+'</span>':'')
-    +(kind==="donor"?oldChip(rec):"")
+    +(mp.donor?oldChip(mp.donor):"")
     +'</div></div>'
     +'<div class="id-rows">📍 '+esc(place)+'<br>📱 '+esc(rec.mobile)+'</div>'
     +'<div class="id-bottom"><div class="id-qr">'+qrSvg(url)+'</div>'
@@ -4653,7 +5151,7 @@ function openIdCard(kind,key){
     +'</div>';
   if(!photoSrc&&rec.photoId){
     loadPhoto(rec.photoId).then(u=>{
-      if(!u||!currentIdCard||currentIdCard.key!==key)return;
+      if(!u||!currentIdCard||currentIdCard.memberId!==mid)return;
       const slot=$("idPhotoSlot");
       if(slot)slot.outerHTML='<img class="id-photo" id="idPhotoImg" src="'+esc(u)+'" alt="">';
     });
@@ -4683,7 +5181,7 @@ function drawIdCanvas(){
     x.font="400 24px sans-serif";x.fillText("Smart ID Card",44,108);
     x.font="800 40px sans-serif";x.fillText(String(rec.name||""),250,190);
     x.font="700 27px sans-serif";
-    x.fillText(c.kind==="donor"?"রক্তদাতা":"উপজেলা কো-অর্ডিনেটর",250,232);
+    x.fillText((c.isDonor?"রক্তদাতা":"")+(c.isDonor&&c.isCoordinator?" + ":"")+(c.isCoordinator?"উপজেলা কো-অর্ডিনেটর":""),250,232);
     if(rec.group){x.font="800 64px sans-serif";x.fillText(rec.group,250,305);}
     x.font="400 27px sans-serif";
     x.fillText([rec.upazila,rec.district,rec.area].filter(Boolean).join(", "),44,410);
@@ -4759,14 +5257,16 @@ function compressCanvas(img,maxSize,quality){
   ctx.drawImage(img.__bmp||img,0,0,w,h);
   return cv.toDataURL("image/jpeg",quality);
 }
-function downscaleImage(file){
+function downscaleImage(file,opt){
+  opt=opt||{};
+  const maxSize=opt.maxSize||240, quality=opt.quality||0.7, maxChars=opt.maxChars||PHOTO_MAX_CHARS;
+  const tries=opt.tries||[[240,0.55],[200,0.6],[200,0.45],[160,0.55],[160,0.4],[128,0.45]];
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file);
     const done=img=>{
       try{
-        let out=compressCanvas(img,240,0.7);
-        const tries=[[240,0.55],[200,0.6],[200,0.45],[160,0.55],[160,0.4],[128,0.45]];
-        for(const t of tries){if(out.length<=PHOTO_MAX_CHARS)break;out=compressCanvas(img,t[0],t[1]);}
+        let out=compressCanvas(img,maxSize,quality);
+        for(const t of tries){if(out.length<=maxChars)break;out=compressCanvas(img,t[0],t[1]);}
         URL.revokeObjectURL(url);resolve(out);
       }catch(e){URL.revokeObjectURL(url);reject(e);}
     };
@@ -4806,6 +5306,41 @@ function getDriveEndpoint(){
   if(settingsDriveUrl)return settingsDriveUrl;
   if(DRIVE_UPLOAD_URL)return DRIVE_UPLOAD_URL;
   try{return localStorage.getItem("blDriveUrl")||"";}catch(e){return "";}
+}
+/* ===== Facebook Page (default link bosano; admin setting override) ===== */
+const DEFAULT_FACEBOOK_URL="https://www.facebook.com/people/Blood-Donation-Group/61594818472997/";
+function effectiveFacebookUrl(){return validFacebookUrl(settingsFacebookUrl)?settingsFacebookUrl:DEFAULT_FACEBOOK_URL;}
+function validFacebookUrl(url){
+  url=String(url||"").trim();
+  if(!url)return false;
+  try{
+    const u=new URL(url);
+    return u.protocol==="https:"&&/(^|\.)facebook\.com$/i.test(u.hostname)&&u.pathname.length>1;
+  }catch(e){return false;}
+}
+function renderFacebookLinks(){
+  const f=$("footerFbLink");if(f)f.style.display="inline";
+  const inp=$("facebookPageUrl");
+  if(inp&&document.activeElement!==inp)inp.value=settingsFacebookUrl||"";
+}
+function openFacebookPage(){
+  window.open(effectiveFacebookUrl(),"_blank","noopener");
+}
+function saveFacebookSettings(){
+  showMsg("fbErr","");showMsg("fbOk","");
+  const url=$("facebookPageUrl").value.trim();
+  if(url&&!validFacebookUrl(url))
+    return showMsg("fbErr","সঠিক Facebook Page link দিন (https://www.facebook.com/ দিয়ে শুরু)।");
+  const done=msg=>{showMsg("fbOk",msg);toast("Facebook Page link সেভ হয়েছে 📘");renderFacebookLinks();};
+  if(DEMO){
+    settingsFacebookUrl=url;
+    done(url?"✅ ডেমোতে সেভ হয়েছে।":"✅ বসানো Facebook Page link-টাই চলবে।");
+    return;
+  }
+  if(!isAdmin)return showMsg("fbErr","আগে Admin login করুন।");
+  db.ref("settings").update({facebookPageUrl:url})
+    .then(()=>{settingsFacebookUrl=url;done(url?"✅ সেভ হয়েছে। এখন Facebook Page অপশনে চাপ দিলেই পেজে যাবে।":"✅ বসানো Facebook Page link-টাই চলবে।");})
+    .catch(()=>showMsg("fbErr","সেভ হয়নি — Rules Publish করা আছে কিনা দেখুন।"));
 }
 function saveDriveSettings(){
   showMsg("driveErr","");showMsg("driveOk","");
@@ -4889,19 +5424,20 @@ function deletePhoto(recordId){
 }
 
 /* ===== share / install ===== */
-function shareText(title,text){
-  const url=location.href.split("#")[0];
+function shareText(title,text,urlOverride){
+  const url=urlOverride||location.href.split("#")[0];
   if(navigator.share){navigator.share({title:title,text:text,url:url}).catch(()=>{});}
   else if(navigator.clipboard){navigator.clipboard.writeText(text+"\n"+url).then(()=>toast("লেখা কপি হয়েছে — Facebook/WhatsApp-এ পেস্ট করুন")).catch(()=>toast("লিংক কপি করে পাঠান: "+url));}
   else toast("Share করা যাচ্ছে না, লিংক কপি করে পাঠান");
 }
-function shareApp(){shareText("blood.lagbe","🩸 জরুরি রক্তদাতা খুঁজুন অথবা ডোনার হোন — blood.lagbe\n📱 লিংক খুলে Install করুন বাটনে চাপ দিলে হোম স্ক্রিনে অ্যাপ থাকবে।");}
+function shareApp(){shareText("blood.lagbe","🩸 জরুরি রক্তদাতা খুঁজুন অথবা ডোনার রেজিস্ট্রেশন করুন — blood.lagbe\n📱 লিংক খুলে Install করুন বাটনে চাপ দিলে হোম স্ক্রিনে অ্যাপ থাকবে।");}
 function shareRequest(id){
   const q=requests[id];if(!q)return;
   if(requestExpired(q)){toast("⏰ এই অনুরোধের মেয়াদ শেষ — Share করা যাবে না");return;}
   const dateTxt=q.neededDate?new Date(q.neededDate+"T00:00:00").toLocaleDateString("bn-BD",{day:"numeric",month:"long"}):"";
   shareText("জরুরি রক্ত লাগবে","🚨 জরুরি "+q.group+" রক্ত লাগবে ("+q.bags+" ব্যাগ)\n🏥 "+q.hospital+", "+[q.upazila,q.district].filter(Boolean).join(", ")
-    +(dateTxt?"\n📅 "+dateTxt:"")+"\n📞 যোগাযোগ: "+q.contactName+" "+q.contactMobile+"\nরক্তদাতা খুঁজুন: blood.lagbe");
+    +(dateTxt?"\n📅 "+dateTxt:"")+"\n📞 যোগাযোগ: "+q.contactName+" "+q.contactMobile+"\nরক্তদাতা খুঁজুন: blood.lagbe",
+    location.origin+location.pathname+"?view=requests");
 }
 /* ===== Install: prompt agei head-e dhora ache (window.__blInstallPrompt) ===== */
 function installPromptReady(){return !!(window.__blInstallPrompt||deferredInstall);}
@@ -4936,8 +5472,10 @@ function renderInstallBanner(){
   const btn=$("installBannerBtn");
   if(btn){
     const ready=installPromptReady();
-    btn.textContent=ready?"এক ট্যাপে Install":"Install";
+    btn.textContent=ready?"Install / Allow":"Install";
     btn.classList.toggle("pulse",ready&&show);
+    const sub=$("installBannerSub");
+    if(sub)sub.textContent=ready?"Install চাপ দিয়ে Allow দিন — হোম স্ক্রিনে চলে আসবে":"Chrome দিয়ে খুলবে — Install চাপ দিয়ে Allow দিন, হোম স্ক্রিনে চলে আসবে";
   }
   if(!show)document.querySelectorAll(".install-card.show").forEach(c=>c.classList.remove("show"));
 }
@@ -4950,7 +5488,7 @@ function installCardHTML(){
   return '<div class="install-card show">'
     +'<span class="ib-logo"><img class="logo-img" src="'+LOGO_URI+'" alt="blood.lagbe logo"></span>'
     +'<span class="ib-txt"><b>📱 অ্যাপটি হোম স্ক্রিনে রাখুন</b><small>পরের বার এক ট্যাপেই খুলবে, খুঁজতে হবে না</small></span>'
-    +'<button class="ib-btn" onclick="installApp()">'+(ready?"এক ট্যাপে Install":"Install")+'</button>'
+    +'<button class="ib-btn" onclick="installApp()">'+(ready?"Install / Allow":"Install")+'</button>'
     +'<button class="ib-x" onclick="dismissInstallBanner()" aria-label="বন্ধ করুন">✕</button></div>';
 }
 function showInstallCard(elId){
@@ -4962,15 +5500,28 @@ function isInstalledApp(){
 }
 function detectInstallEnv(ua){
   ua=String(ua||"");
-  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|Twitter/i.test(ua))return "inapp";
-  if(/iPhone|iPad|iPod/i.test(ua))return "ios";
+  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Telegram|Line\/|TikTok|musical_ly|Snapchat|Twitter/i.test(ua))return "inapp";
+  if(/iPhone|iPad|iPod/i.test(ua))return /CriOS/i.test(ua)?"ios-chrome":"ios";
   if(/SamsungBrowser/i.test(ua))return "samsung";
-  if(/Android/i.test(ua)&&/Chrome\//i.test(ua))return "android-chrome";
+  if(/Android/i.test(ua)&&/Chrome\//i.test(ua)&&!/EdgA|OPR\//i.test(ua))return "android-chrome";
   if(/Android/i.test(ua))return "android-other";
+  if(/Chrome\//i.test(ua)&&!/Edg\/|OPR\//i.test(ua))return "desktop-chrome";
   return "other";
 }
+const APP_URL="https://blood-lagbe-com.vercel.app/";
+function chromeIntentUrl(url){
+  url=url||(APP_URL+"?install=1");
+  const noScheme=url.replace(/^https:\/\//,"");
+  return "intent://"+noScheme+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";
+}
+function openInChrome(){
+  toast("🌐 Chrome দিয়ে খুলছি — খুললে Install চাপ দিয়ে Allow দিন, হোম স্ক্রিনে চলে আসবে");
+  try{location.href=chromeIntentUrl();}catch(e){}
+  /* Chrome na thakle / phone intent atkale ei page-ei thakbe: tokhon copy-link step dekhaw */
+  setTimeout(()=>{if(!document.hidden)openInstallHelp(true);},1600);
+}
 function copyAppLink(){
-  const url="https://blood-lagbe-com.vercel.app/";
+  const url=APP_URL;
   if(navigator.clipboard&&navigator.clipboard.writeText)
     navigator.clipboard.writeText(url).then(()=>toast("🔗 লিংক কপি হয়েছে — Chrome-এ পেস্ট করে খুলুন")).catch(()=>toast("লিংক: "+url));
   else toast("লিংক: "+url);
@@ -4990,7 +5541,10 @@ function installApp(){
     }catch(e){openInstallHelp();}
     return;
   }
-  /* prompt nai: karon bujhe thik step dekhaw, fake "install hocche" na */
+  /* prompt nai: Android-e Chrome chara Install hobe na — soja Chrome-e khulo.
+     Chrome-e khulle banner-e Install/Allow asbe, Allow dile home screen. */
+  const env=detectInstallEnv(navigator.userAgent||"");
+  if(env==="inapp"||env==="samsung"||env==="android-other"){openInChrome();return;}
   if(navigator.getInstalledRelatedApps){
     navigator.getInstalledRelatedApps().then(apps=>{
       if(apps&&apps.length){window.__blInstalled=true;updateInstallTile();
@@ -5001,37 +5555,49 @@ function installApp(){
   }
   openInstallHelp();
 }
-function openInstallHelp(){
+function openInstallHelp(fromIntentFail){
   const env=detectInstallEnv(navigator.userAgent||"");
-  let why,steps,copy=false;
+  let why,steps,copy=false,chromeBtn=false;
   if(location.protocol!=="https:"&&location.hostname!=="localhost"){
     why="Install শুধু আসল https লিংকে কাজ করে। লিংকটা Chrome-এ খুলুন।";
     steps=["নিচের বাটনে লিংক কপি করুন","<b>Chrome</b> ব্রাউজার খুলে লিংকটা পেস্ট করুন","তারপর আবার <b>Install করুন</b> চাপুন"];
     copy=true;
   }else if(env==="inapp"){
-    why="আপনি Facebook/Messenger/WhatsApp-এর ভিতরের ব্রাউজারে আছেন — এখানে Install হয় না। Chrome-এ খুলতে হবে।";
-    steps=["নিচের বাটনে <b>লিংক কপি</b> করুন","ফোনের <b>Chrome</b> ব্রাউজার খুলুন, লিংকটা পেস্ট করে সাইট খুলুন","<b>Install করুন</b> চাপুন — এক ট্যাপে Install box আসবে"];
-    copy=true;
-  }else if(env==="ios"){
-    why="iPhone-এ Install box আসে না, Share মেনু থেকে যোগ করতে হয়। একবার করলেই অ্যাপের মতো খুলবে।";
-    steps=["নিচের <b>Share</b> বাটনে (⬆️) চাপুন","<b>Add to Home Screen</b> বাছুন","উপরে <b>Add</b> চাপুন — হোম স্ক্রিনে blood.lagbe আইকন আসবে"];
+    why="আপনি Facebook/Messenger/WhatsApp-এর ভিতরের ব্রাউজারে আছেন — Chrome ছাড়া Install হবে না। নিচের বাটনে Chrome দিয়ে খুলুন।";
+    steps=["<b>Chrome দিয়ে খুলুন</b> বাটনে চাপুন — সাইট Chrome-এ খুলবে","Chrome-এ খুললে <b>Install</b> চাপুন","Allow চাইলে <b>Allow / Install</b> দিন — হোম স্ক্রিনে blood.lagbe চলে আসবে","Chrome না খুললে লিংক কপি করে Chrome-এ পেস্ট করুন"];
+    copy=true;chromeBtn=true;
+  }else if(env==="ios"||env==="ios-chrome"){
+    why=env==="ios-chrome"?"iPhone-এর Chrome থেকে হোম স্ক্রিনে যোগ করা যায় না — Safari দিয়ে খুলতে হবে।":"iPhone-এ Install box আসে না, Safari-র Share মেনু থেকে যোগ করতে হয়।";
+    steps=["লিংকটা <b>Safari</b> দিয়ে খুলুন","নিচের <b>Share</b> বাটনে (⬆️) চাপুন","<b>Add to Home Screen</b> বাছুন","উপরে <b>Add</b> চাপুন — হোম স্ক্রিনে blood.lagbe আইকন আসবে"];
+    copy=env==="ios-chrome";
   }else if(env==="samsung"){
-    why="Samsung Internet-এ মেনু থেকে যোগ করতে হয়। Chrome থাকলে Chrome-এ খুললে এক ট্যাপে Install হবে।";
-    steps=["নিচের <b>☰</b> মেনুতে চাপুন","<b>Add page to</b> → <b>Home screen</b> বাছুন","<b>Add</b> চাপুন — হোম স্ক্রিনে blood.lagbe আইকন আসবে"];
+    why="Chrome ছাড়া এক ট্যাপে Install হবে না। নিচের বাটনে Chrome দিয়ে খুলুন।";
+    steps=["<b>Chrome দিয়ে খুলুন</b> বাটনে চাপুন","Chrome-এ <b>Install</b> চাপ দিয়ে <b>Allow</b> দিন — হোম স্ক্রিনে চলে আসবে","Chrome না থাকলে Samsung Internet-এর <b>☰</b> মেনু → <b>Add page to</b> → <b>Home screen</b>"];
+    copy=true;chromeBtn=true;
   }else if(env==="android-chrome"){
-    why="Chrome এখনো Install box দেয়নি (কম কনফিগারেশনের ফোনে একটু দেরি হতে পারে)। মেনু থেকে সরাসরি করা যাবে:";
-    steps=["Chrome-এর উপরের <b>⋮</b> মেনুতে চাপুন","<b>Install app</b> / <b>Add to Home screen</b> বাছুন","<b>Install / Add</b> চাপুন — হোম স্ক্রিনে blood.lagbe আইকন আসবে"];
-  }else if(env==="android-other"){
-    why="এই ব্রাউজারে Install box আসে না। Chrome-এ খুললে এক ট্যাপে Install হবে।";
-    steps=["নিচের বাটনে <b>লিংক কপি</b> করুন","<b>Chrome</b> ব্রাউজারে লিংকটা খুলুন","<b>Install করুন</b> চাপুন"];
+    why="Chrome এখনো Install box দেয়নি। অনেক ফোনে ⋮ মেনুতে Install/Add to Home screen থাকেই না — তখন নিচের কারণগুলো দেখুন:";
+    steps=["আগে দেখুন হোম স্ক্রিনে <b>blood.lagbe</b> আইকন আগেই আছে কিনা — থাকলে Install করা আছে, মেনুতে আর আসবে না",
+      "Play Store থেকে <b>Chrome আপডেট</b> করুন, তারপর এই লিংক আবার Chrome-এ খুলে <b>Install করুন</b> বাটনে চাপুন",
+      "Chrome-এর <b>⋮</b> মেনুতে <b>Install app</b> থাকলে সেটা, না থাকলে <b>Share</b> → <b>Add to Home screen</b> খুঁজুন (কোনো ফোনে Share-এর ভিতরে থাকে)",
+      "তবু না থাকলে এই পেজের লাল <b>Install</b> বাটনটাই মূল উপায় — কিছুক্ষণ অ্যাপ ব্যবহার করে আবার চাপুন, Chrome box দিলে এক ট্যাপে হবে",
+      "Facebook/WhatsApp থেকে খুললে হবে না — লিংক কপি করে আসল <b>Chrome</b>-এ খুলুন"];
     copy=true;
+  }else if(env==="android-other"){
+    why="এই ব্রাউজারে Install হবে না — Chrome দিয়ে খুলতে হবে।";
+    steps=["<b>Chrome দিয়ে খুলুন</b> বাটনে চাপুন","Chrome-এ <b>Install</b> চাপ দিয়ে <b>Allow</b> দিন — হোম স্ক্রিনে চলে আসবে","Chrome না খুললে লিংক কপি করে Chrome-এ পেস্ট করুন"];
+    copy=true;chromeBtn=true;
+  }else if(env==="desktop-chrome"){
+    why="Chrome এখনো Install box দেয়নি। Address bar-এর ডান দিকে Install আইকন থাকলে সেটা চাপুন।";
+    steps=["Address bar-এর ডান দিকে <b>Install</b> আইকন (⊕/মনিটর) খুঁজুন","আইকনে চাপ দিয়ে <b>Install / Allow</b> দিন","না থাকলে ⋮ মেনু → <b>Cast, save and share</b> → <b>Install page as app</b>"];
   }else{
     why="একবার যোগ করলেই blood.lagbe ফোনে অ্যাপের মতো খুলবে।";
     steps=["ব্রাউজারের মেনুতে চাপুন","<b>Add to Home screen</b> / <b>Install app</b> বাছুন","<b>Install / Add</b> চাপুন"];
   }
   $("installWhy").textContent=why;
   $("installSteps").innerHTML=steps.map(x=>"<li>"+x+"</li>").join("");
+  if(fromIntentFail)why="Chrome খোলা যায়নি — ফোনে Chrome না থাকতে পারে বা ফোন আটকে দিয়েছে। লিংক কপি করে Chrome-এ খুলুন, তারপর Install চাপ দিয়ে Allow দিন।";
   $("installCopyBtn").style.display=copy?"block":"none";
+  const cb=$("installChromeBtn");if(cb)cb.style.display=chromeBtn?"block":"none";
   $("installOverlay").classList.add("open");
   document.body.style.overflow="hidden";
   pushModalState("install");
@@ -5050,6 +5616,45 @@ function chatRateOk(now){
   if(chatSendTimes.length>=10)return false;
   return true;
 }
+function rememberMyIdentity(name,group,memberId){
+  try{
+    if(name)localStorage.setItem("blMyName",String(name).slice(0,40));
+    if(group)localStorage.setItem("blMyGroup",group);
+    if(memberId)localStorage.setItem("blMyMemberId",memberId);
+  }catch(e){}
+  refreshChatIdentity();
+}
+function chatIdentity(){
+  let myName="",myGroup="";
+  try{myName=localStorage.getItem("blMyName")||"";myGroup=localStorage.getItem("blMyGroup")||"";}catch(e){}
+  const name=(chatName||myName||"").trim().slice(0,40);
+  const group=chatGroup||myGroup||"";
+  if(name)return{name:name,group:group};
+  const suffix=chatClientId?chatClientId.replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase():"";
+  return{name:"blood.lagbe Member"+(suffix?" "+suffix:""),group:group};
+}
+function refreshChatIdentity(){
+  const el=$("chatIdentity");if(!el)return;
+  const idn=chatIdentity();
+  el.textContent="💬 "+idn.name+(idn.group?" ("+idn.group+")":"")+" হিসেবে চ্যাট করছেন";
+}
+function editChatName(){
+  const box=$("chatNameEdit"),inp=$("chatNameInput");
+  if(!box||!inp)return;
+  box.style.display=box.style.display==="none"?"flex":"none";
+  inp.value=chatName||"";
+  if(box.style.display==="flex")inp.focus();
+}
+function saveChatName(){
+  const inp=$("chatNameInput");
+  const v=(inp?inp.value:"").trim().slice(0,40);
+  if(v&&chatBadWord(v)){showMsg("chatErr","ভালো ভাষায় নাম লিখুন।");return;}
+  chatName=v;
+  try{localStorage.setItem("blChatName",v);}catch(e){}
+  const box=$("chatNameEdit");if(box)box.style.display="none";
+  showMsg("chatErr","");refreshChatIdentity();
+  toast(v?"✅ নাম সেভ হয়েছে":"নাম মুছে গেছে — Member হিসেবে চ্যাট হবে");
+}
 function initChat(){
   try{
     chatName=localStorage.getItem("blChatName")||"";
@@ -5058,23 +5663,13 @@ function initChat(){
     if(!chatClientId){chatClientId="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
       localStorage.setItem("blChatId",chatClientId);}
   }catch(e){if(!chatClientId)chatClientId="c"+Date.now().toString(36);}
-  const n=$("chatName");if(n)n.value=chatName;
-  const box=$("chatGroups");
-  if(box)box.innerHTML=[""].concat(GROUPS).map(g=>
-    '<button type="button" class="chat-gchip'+(chatGroup===g?" sel":"")+'" onclick="pickChatGroup(\''+g+'\')">'+(g||"গ্রুপ নেই")+"</button>").join("");
+  refreshChatIdentity();
   const inp=$("chatInput");
   if(inp)inp.addEventListener("input",()=>{$("chatCount").textContent=toBnNum(inp.value.length);});
-  try{if(sessionStorage.getItem("blChatCapDone")==="1"&&$("capBox-chat"))$("capBox-chat").style.display="none";}catch(e){}
   const msgs=$("chatMessages");
   if(msgs)msgs.addEventListener("scroll",()=>{
     if(msgs.scrollTop+msgs.clientHeight>=msgs.scrollHeight-90){chatNewCount=0;updateChatPill();}
   });
-}
-function pickChatGroup(g){
-  chatGroup=g;
-  try{localStorage.setItem("blChatGroup",g);}catch(e){}
-  document.querySelectorAll("#chatGroups .chat-gchip").forEach((c,i)=>{
-    c.classList.toggle("sel",([""].concat(GROUPS))[i]===g);});
 }
 function openChat(){
   if(chatListening)return;
@@ -5082,7 +5677,8 @@ function openChat(){
   if(DEMO){
     chatMsgs={
       demochat1:{name:"সোহেল",group:"O+",text:"আসসালামু আলাইকুম সবাইকে 🩸",createdAt:Date.now()-7200e3,senderId:"demo-a"},
-      demochat2:{name:"ফাতেমা",group:"A+",text:"ওয়ালাইকুম আসসালাম! কারো রক্ত লাগলে এখানে লিখুন।",createdAt:Date.now()-3600e3,senderId:"demo-b"}
+      demochat2:{name:"ফাতেমা",group:"A+",text:"ওয়ালাইকুম আসসালাম! কারো রক্ত লাগলে এখানে লিখুন।",createdAt:Date.now()-3600e3,senderId:"demo-b"},
+      demochat3:{name:"সোহেল",group:"O+",type:"location",lat:22.5089,lng:91.8132,place:"হাটহাজারী বাজার",accuracy:25,createdAt:Date.now()-1800e3,senderId:"demo-a"}
     };
     chatListening=true;renderChat(true);return;
   }
@@ -5122,7 +5718,7 @@ function renderChat(forceBottom){
   const nearBottom=box.scrollTop+box.clientHeight>=box.scrollHeight-90;
   const nowTs=Date.now();
   const list=Object.keys(chatMsgs).map(id=>[id,chatMsgs[id]])
-    .filter(x=>x[1]&&typeof x[1].text==="string"&&chatVisible(x[1],nowTs))
+    .filter(x=>x[1]&&chatVisible(x[1],nowTs)&&(typeof x[1].text==="string"||isChatLocation(x[1])||isChatImage(x[1])))
     .sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
   if(!list.length){
     box.innerHTML='<div class="chat-empty">💬<br>এখনো কোনো মেসেজ নেই।<br>প্রথম মেসেজটা আপনিই লিখুন!</div>';
@@ -5138,11 +5734,12 @@ function renderChat(forceBottom){
       +(m.group?'<span class="chat-gtag">'+esc(m.group)+"</span>":"")
       +(isAdmin?'<button type="button" class="chat-del" title="মেসেজ মুছুন" onclick="adminDeleteChat(\''+x[0]+'\')">🗑️</button>':"")
       +"</div>"
-      +'<div class="chat-txt">'+esc(m.text)+"</div>"
+      +(isChatLocation(m)?chatLocationHTML(m):isChatImage(m)?chatImageHTML(x[0],m):'<div class="chat-txt">'+esc(m.text)+"</div>")
       +'<div class="chat-time">'+esc(chatTimeLabel(m.createdAt||Date.now()))+"</div>"
       +"</div></div>";
   });
   box.innerHTML=h;
+  lazyChatPics(box);
   if(forceBottom||nearBottom){chatNewCount=0;updateChatPill();chatScrollBottom(false);}
   else{chatNewCount++;updateChatPill();}
 }
@@ -5156,45 +5753,215 @@ function chatScrollBottom(smooth){
   box.scrollTo({top:box.scrollHeight,behavior:smooth?"smooth":"auto"});
   chatNewCount=0;updateChatPill();
 }
-function sendChat(){
+function isChatLocation(m){
+  return !!(m&&m.type==="location"&&typeof m.lat==="number"&&typeof m.lng==="number"
+    &&m.lat>=-90&&m.lat<=90&&m.lng>=-180&&m.lng<=180);
+}
+function chatMapUrl(lat,lng){
+  return "https://www.google.com/maps?q="+Number(lat).toFixed(6)+","+Number(lng).toFixed(6);
+}
+function chatDirectionsUrl(lat,lng){
+  return "https://www.google.com/maps/dir/?api=1&destination="+Number(lat).toFixed(6)+","+Number(lng).toFixed(6);
+}
+function chatLocationHTML(m){
+  const place=String(m.place||"").trim();
+  return '<div class="chat-loc-card">'
+    +'<div class="chat-loc-title">📍 লোকেশন</div>'
+    +(place?'<div class="chat-loc-place">'+esc(place)+"</div>":"")
+    +'<div class="chat-loc-coord">'+esc(Number(m.lat).toFixed(5)+", "+Number(m.lng).toFixed(5))+"</div>"
+    +'<div class="chat-loc-actions">'
+    +'<a class="chat-loc-map" href="'+esc(chatMapUrl(m.lat,m.lng))+'" target="_blank" rel="noopener">🗺️ Google Map-এ দেখুন</a>'
+    +'<a class="chat-loc-dir" href="'+esc(chatDirectionsUrl(m.lat,m.lng))+'" target="_blank" rel="noopener">🧭 পথ দেখুন</a>'
+    +"</div></div>";
+}
+/* chat pathanor ager common check: naam, kharap shobdo, captcha, rate limit */
+function prepareChatSender(extraText){
   showMsg("chatErr","");
-  const nameEl=$("chatName"),inp=$("chatInput");
-  chatName=(nameEl?nameEl.value:"").trim().slice(0,40);
-  const text=(inp?inp.value:"").trim().slice(0,500);
-  if(!chatName){showMsg("chatErr","আগে আপনার নাম লিখুন।");if(nameEl)nameEl.focus();return;}
-  if(!text){showMsg("chatErr","মেসেজ লিখুন।");if(inp)inp.focus();return;}
-  if(chatBadWord(text)||chatBadWord(chatName)){
-    showMsg("chatErr","ভালো ভাষায় লিখুন — খারাপ কথা Chat Box-এ যাবে না।");return;}
-  let capDone=false;
-  try{capDone=sessionStorage.getItem("blChatCapDone")==="1";}catch(e){}
-  if(!capDone){
-    if(!checkCaptcha("chat","chatErr"))return;
-    try{sessionStorage.setItem("blChatCapDone","1");}catch(e){}
-    const cb=$("capBox-chat");if(cb)cb.style.display="none";
-  }
+  const idn=chatIdentity();
+  chatName=idn.name;chatGroup=idn.group;
+  if(chatBadWord(extraText||"")){
+    showMsg("chatErr","ভালো ভাষায় লিখুন — খারাপ কথা Chat Box-এ যাবে না।");return null;}
   const now=Date.now();
-  if(!chatRateOk(now)){showMsg("chatErr","একটু ধীরে পাঠান — কয়েক সেকেন্ড অপেক্ষা করুন।");return;}
-  try{localStorage.setItem("blChatName",chatName);localStorage.setItem("blChatGroup",chatGroup);}catch(e){}
-  const msg={name:chatName,group:chatGroup||"",text:text,createdAt:now,senderId:chatClientId};
+  if(!chatRateOk(now)){showMsg("chatErr","একটু ধীরে পাঠান — কয়েক সেকেন্ড অপেক্ষা করুন।");return null;}
+  return now;
+}
+function pushChatMsg(msg,now,onOk){
   chatSendTimes.push(now);
   if(DEMO){
     chatMsgs["demochat"+now]=msg;
-    inp.value="";$("chatCount").textContent="০";
+    if(onOk)onOk();
     renderChat(true);return;
   }
   if(!db){showMsg("chatErr","সংযোগ হয়নি — internet দেখুন।");return;}
   db.ref("chatMessages").push(msg).then(()=>{
-    inp.value="";$("chatCount").textContent="০";
+    if(onOk)onOk();
     chatScrollBottom(true);
-  }).catch(()=>{
-    showMsg("chatErr","মেসেজ যায়নি — অ্যাডমিনকে বলুন Firebase Rules Publish করতে (Chat Box-এর জন্য নতুন Rules লাগবে)।");
+  }).catch(e=>{
+    /* purono Rules-e type/senderId field reject hole core field-e ekbar retry */
+    const core={name:msg.name,group:msg.group||"",text:msg.text||msg.place||"📍 লোকেশন",createdAt:msg.createdAt};
+    if(msg.type==="location"&&msg.lat!=null)core.text="📍 লোকেশন: https://www.google.com/maps?q="+msg.lat+","+msg.lng+(msg.place?" ("+msg.place+")":"");
+    if(msg.type!=="text"&&msg.type!=="location"){showMsg("chatErr",saveFailMsg(e));return;}
+    db.ref("chatMessages").push(core).then(()=>{
+      if(onOk)onOk();chatScrollBottom(true);
+    }).catch(e2=>showMsg("chatErr",saveFailMsg(e2)));
   });
+}
+function sendChat(){
+  const inp=$("chatInput");
+  const text=(inp?inp.value:"").trim().slice(0,500);
+  if(!text){showMsg("chatErr","মেসেজ লিখুন।");if(inp)inp.focus();return;}
+  const now=prepareChatSender(text);
+  if(!now)return;
+  const msg={name:chatName,group:chatGroup||"",type:"text",text:text,createdAt:now,senderId:chatClientId};
+  pushChatMsg(msg,now,()=>{inp.value="";$("chatCount").textContent="০";});
+}
+/* ===== Chat location share: ekbarer location, live tracking na ===== */
+let pendingChatLoc=null;
+function shareChatLocation(){
+  showMsg("chatErr","");
+  if(!navigator.geolocation){
+    showMsg("chatErr","এই ফোনে/ব্রাউজারে লোকেশন পাওয়া যাচ্ছে না। Chrome-এ খুলে আবার চেষ্টা করুন।");return;
+  }
+  toast("📍 লোকেশন খুঁজছি…");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    pendingChatLoc={
+      lat:Math.round(pos.coords.latitude*1e6)/1e6,
+      lng:Math.round(pos.coords.longitude*1e6)/1e6,
+      accuracy:Math.round(pos.coords.accuracy||0)
+    };
+    const info=$("chatLocInfo");
+    if(info)info.textContent="আপনার লোকেশন: "+pendingChatLoc.lat.toFixed(5)+", "+pendingChatLoc.lng.toFixed(5)
+      +(pendingChatLoc.accuracy?" (প্রায় "+toBnNum(pendingChatLoc.accuracy)+" মিটারের মধ্যে)":"");
+    const box=$("chatLocConfirm");
+    if(box){box.classList.add("show");box.scrollIntoView({behavior:"smooth",block:"center"});}
+  },err=>{
+    if(err&&err.code===1)
+      showMsg("chatErr","লোকেশনের অনুমতি দেওয়া হয়নি। ব্রাউজারের 🔒/ⓘ চাপ দিয়ে Location → Allow করুন, তারপর আবার 📍 চাপ দিন।");
+    else if(err&&err.code===3)
+      showMsg("chatErr","লোকেশন পেতে দেরি হচ্ছে — খোলা জায়গায় গিয়ে আবার 📍 চাপ দিন।");
+    else
+      showMsg("chatErr","লোকেশন পাওয়া যায়নি — ফোনের Location/GPS চালু আছে কিনা দেখে আবার চেষ্টা করুন।");
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+function cancelChatLocation(){
+  pendingChatLoc=null;
+  const box=$("chatLocConfirm");if(box)box.classList.remove("show");
+}
+function sendChatLocation(){
+  if(!pendingChatLoc){showMsg("chatErr","আগে 📍 চাপ দিয়ে লোকেশন নিন।");return;}
+  const placeEl=$("chatLocPlace");
+  const place=(placeEl?placeEl.value:"").trim().slice(0,80);
+  const now=prepareChatSender(place);
+  if(!now)return;
+  const msg={name:chatName,group:chatGroup||"",type:"location",
+    lat:pendingChatLoc.lat,lng:pendingChatLoc.lng,place:place,
+    accuracy:pendingChatLoc.accuracy||0,createdAt:now,senderId:chatClientId};
+  pushChatMsg(msg,now,()=>{
+    cancelChatLocation();
+    if(placeEl)placeEl.value="";
+    toast("📍 লোকেশন পাঠানো হয়েছে");
+  });
+}
+/* ===== Chat pic share: choto compress, alada chatPhotos node, lazy load ===== */
+const CHAT_PIC_MAX_CHARS=90000;
+let pendingChatPic=null;
+const chatPicCache={},chatPicPending={},demoChatPhotos={};
+function isChatImage(m){
+  return !!(m&&m.type==="image"&&typeof m.photoId==="string"&&m.photoId.length>0&&m.photoId.length<=40);
+}
+function chatImageHTML(id,m){
+  const cap=String(m.text||"").trim();
+  return '<div class="chat-img-wrap"><img class="chat-img" data-chat-pic="'+esc(m.photoId)+'" alt="Chat ছবি" onclick="openChatPic(\''+esc(m.photoId)+'\')">'
+    +'<span class="chat-img-load">📷 ছবি লোড হচ্ছে…</span></div>'
+    +(cap?'<div class="chat-cap">'+esc(cap)+"</div>":"");
+}
+function loadChatPhoto(photoId){
+  if(!photoId)return Promise.resolve("");
+  if(chatPicCache[photoId])return Promise.resolve(chatPicCache[photoId]);
+  if(chatPicPending[photoId])return chatPicPending[photoId];
+  const pr=(DEMO
+    ? Promise.resolve(demoChatPhotos[photoId]?demoChatPhotos[photoId].data:"")
+    : db.ref("chatPhotos/"+photoId).once("value").then(sn=>{const v=sn.val();
+        return v&&typeof v.data==="string"&&v.data.indexOf("data:image/jpeg;base64,")===0?v.data:"";}).catch(()=>"")
+  ).then(u=>{if(u)chatPicCache[photoId]=u;delete chatPicPending[photoId];return u;});
+  chatPicPending[photoId]=pr;return pr;
+}
+function fillChatPic(img){
+  const pid=img.dataset.chatPic;if(!pid||img.dataset.done)return;img.dataset.done="1";
+  loadChatPhoto(pid).then(u=>{
+    const load=img.parentNode?img.parentNode.querySelector(".chat-img-load"):null;
+    if(u){img.src=u;if(load)load.style.display="none";}
+    else if(load)load.textContent="📷 ছবি লোড হয়নি";
+  });
+}
+function lazyChatPics(box){
+  const imgs=box.querySelectorAll("img[data-chat-pic]");
+  if(!imgs.length)return;
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){fillChatPic(e.target);io.unobserve(e.target);}});},
+      {root:box,rootMargin:"200px"});
+    imgs.forEach(im=>io.observe(im));
+  }else imgs.forEach(fillChatPic);
+}
+function openChatPic(photoId){
+  loadChatPhoto(photoId).then(u=>{
+    if(!u){toast("📷 ছবি লোড হয়নি — আবার চেষ্টা করুন");return;}
+    $("chatPicBig").src=u;
+    $("chatPicDownload").href=u;
+    $("chatPicModal").classList.add("show");
+  });
+}
+function closeChatPic(){$("chatPicModal").classList.remove("show");}
+function pickChatPic(input){
+  const file=input.files&&input.files[0];input.value="";
+  if(!file)return;
+  if(!/^image\//.test(file.type)){showMsg("chatErr","শুধু ছবি বাছুন (JPG/PNG)।");return;}
+  showMsg("chatErr","");toast("📷 ছবি তৈরি হচ্ছে…");
+  downscaleImage(file,{maxSize:720,quality:0.75,maxChars:CHAT_PIC_MAX_CHARS,
+    tries:[[720,0.6],[640,0.65],[560,0.6],[480,0.6],[480,0.45],[400,0.5]]})
+  .then(dataUrl=>{
+    if(dataUrl.length>CHAT_PIC_MAX_CHARS+10000){showMsg("chatErr","ছবিটা বেশি বড় — অন্য ছবি বাছুন।");return;}
+    pendingChatPic=dataUrl;
+    $("chatPicPreview").src=dataUrl;
+    const box=$("chatPicConfirm");box.classList.add("show");
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+  }).catch(()=>showMsg("chatErr","এই ছবিটা পড়া যায়নি — অন্য ছবি বাছুন।"));
+}
+function cancelChatPic(){
+  pendingChatPic=null;
+  const box=$("chatPicConfirm");if(box)box.classList.remove("show");
+  const cap=$("chatPicCaption");if(cap)cap.value="";
+}
+function sendChatPic(){
+  if(!pendingChatPic){showMsg("chatErr","আগে 📷 চাপ দিয়ে ছবি বাছুন।");return;}
+  const capEl=$("chatPicCaption");
+  const caption=(capEl?capEl.value:"").trim().slice(0,200);
+  const now=prepareChatSender(caption);
+  if(!now)return;
+  const dataUrl=pendingChatPic;
+  const msgId=DEMO?("demochat"+now):db.ref("chatMessages").push().key;
+  const msg={name:chatName,group:chatGroup||"",type:"image",photoId:msgId,
+    text:caption,createdAt:now,senderId:chatClientId};
+  chatSendTimes.push(now);
+  const done=()=>{cancelChatPic();toast("📷 ছবি পাঠানো হয়েছে");chatScrollBottom(true);};
+  const fail=()=>showMsg("chatErr","ছবি যায়নি — অ্যাডমিনকে বলুন Firebase Rules Publish করতে (Chat ছবির জন্য নতুন Rules লাগবে)।");
+  if(DEMO){
+    demoChatPhotos[msgId]={data:dataUrl,updatedAt:now};
+    chatPicCache[msgId]=dataUrl;
+    chatMsgs[msgId]=msg;done();renderChat(true);return;
+  }
+  if(!db){showMsg("chatErr","সংযোগ হয়নি — internet দেখুন।");return;}
+  db.ref("chatMessages/"+msgId).set(msg)
+    .then(()=>db.ref("chatPhotos/"+msgId).set({data:dataUrl,updatedAt:now}))
+    .then(()=>{chatPicCache[msgId]=dataUrl;done();})
+    .catch(fail);
 }
 function adminDeleteChat(id){
   if(!isAdmin)return;
   if(!confirm("এই মেসেজটা মুছে ফেলবেন?"))return;
-  if(DEMO){delete chatMsgs[id];renderChat(false);toast("মেসেজ মুছে গেছে 🗑️");return;}
-  db.ref("chatMessages/"+id).remove()
+  if(DEMO){delete chatMsgs[id];delete demoChatPhotos[id];delete chatPicCache[id];renderChat(false);toast("মেসেজ মুছে গেছে 🗑️");return;}
+  const upd={};upd["chatMessages/"+id]=null;upd["chatPhotos/"+id]=null;
+  db.ref().update(upd)
     .then(()=>toast("মেসেজ মুছে গেছে 🗑️"))
     .catch(()=>toast("মোছা হয়নি — আবার চেষ্টা করুন"));
 }
@@ -5212,8 +5979,8 @@ function adminClearOldChat(){
     const keys=[];s.forEach(c=>{keys.push(c.key);});
     const old=keys.slice(0,Math.max(0,keys.length-100));
     if(!old.length){toast("মোছার মতো পুরনো চ্যাট নেই — মোট "+toBnNum(keys.length)+"টি আছে");return;}
-    const upd={};old.forEach(k=>{upd[k]=null;});
-    return db.ref("chatMessages").update(upd).then(()=>{
+    const upd={};old.forEach(k=>{upd["chatMessages/"+k]=null;upd["chatPhotos/"+k]=null;});
+    return db.ref().update(upd).then(()=>{
       toast("🧹 পুরনো "+toBnNum(old.length)+"টি মেসেজ মুছে গেছে, শেষ ১০০টি আছে");
       loadAdminChatCount();
     });
@@ -5237,12 +6004,13 @@ function adminLogin(){
     .finally(()=>$("aBtn").disabled=false);
 }
 function adminLogout(){if(DEMO){isAdmin=false;renderAdmin();return;}if(auth)auth.signOut();}
-function demoAdmin(){if(!DEMO)return;isAdmin=true;renderAdmin();toast("ডেমো Admin Panel 🛡️");}
+function demoAdmin(){if(!DEMO)return;isAdmin=true;autoMergeTried={};renderAdmin();toast("ডেমো Admin Panel 🛡️");}
 function renderAdmin(){
   $("adminLoginCard").style.display=isAdmin?"none":"block";
   $("adminPanel").style.display=isAdmin?"block":"none";
   renderAdminBadge();
   if(!isAdmin)return;
+  autoMergeCoordinators();
   if($("driveUrl")&&document.activeElement!==$("driveUrl"))$("driveUrl").value=getDriveEndpoint();
   $("adminStats").textContent="মোট ডোনার "+toBnNum(Object.keys(donors).length)+" জন • অনুরোধ "+toBnNum(Object.keys(requests).length)+"টি • কো-অর্ডিনেটর "+toBnNum(Object.keys(coordinators).length)+" জন • আবেদন "+toBnNum(Object.keys(coordApps).length)+"টি • স্বেচ্ছাসেবী "+toBnNum(Object.keys(volunteers).length)+" জন • জরুরি নম্বর "+toBnNum(Object.keys(emergencyContacts).length)+"টি • নম্বরের আবেদন "+toBnNum(Object.keys(emergencyApps).length)+"টি • অভিযোগ/পরামর্শ "+toBnNum(Object.keys(feedbacks).length)+"টি";
   const pc=adminPendingCounts();
@@ -5253,7 +6021,7 @@ function renderAdmin(){
     +'<button type="button" class="sum-tile" onclick="scrollAdminTo(\'adminVolunteersCard\')"><span class="snum">'+toBnNum(pc.volunteer)+'</span><span class="slab">🙋 কাজ করতে আগ্রহী</span></button>';
   const fbBadge=$("feedbackBadge");
   if(fbBadge){fbBadge.textContent="নতুন "+toBnNum(pc.feedback)+"টি";fbBadge.classList.toggle("zero",!pc.feedback);}
-  renderBackupNote();renderAdminThanaFix();
+  renderBackupNote();renderAdminThanaFix();renderAdminCoordLink();
   renderAdminEmergency();renderAdminEmergencyApps();renderAdminPhotoApps();
   const al=Object.keys(coordApps).map(id=>[id,coordApps[id]]).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
   $("adminCoordApps").innerHTML=al.length?al.map(x=>{
@@ -5261,6 +6029,10 @@ function renderAdmin(){
     return '<div class="donor coord-card app-card">'+(a.photoUrl?'<img class="thumb" src="'+esc(a.photoUrl)+'" alt="">':(a.photoId?'<img class="thumb" data-lazy-photo="'+esc(a.photoId)+'" alt="" style="display:none"><div class="avatar">'+esc(String(a.name||"?").charAt(0))+'</div>':'<div class="avatar">'+esc(String(a.name||"?").charAt(0))+'</div>'))+'<div class="info">'
       +'<div class="name">'+esc(a.name)+'</div>'
       +'<span class="coord-badge">🧑‍🤝‍🧑 '+esc(a.upazila||"")+' উপজেলার আবেদন</span>'
+      +(a.group?'<span class="coord-badge" style="background:#ffe3e3;color:#a00d24">🩸 '+esc(a.group)+'</span>':"")
+       +(findDonorKeyByMobile(a.mobile)?'<div class="place">✅ ডোনার তালিকায় আছেন (আবেদনের সময়ই auto যোগ/মিলানো) — অনুমোদন করলে একটাই ID হবে</div>'
+        :'<div class="place">⚠️ ডোনার তালিকায় পাওয়া যাচ্ছে না — অনুমোদন করলে যোগ হবে</div>')
+      +(!a.group&&!findDonorKeyByMobile(a.mobile)?'<label>রক্তের গ্রুপ বাছুন (ডোনার তালিকার জন্য লাগবে)</label><select id="caGroup-'+esc(x[0])+'"><option value="">গ্রুপ বাছুন</option>'+GROUPS.map(g=>'<option value="'+g+'">'+g+'</option>').join("")+'</select>':"")
       +'<div class="place">📍 '+esc([a.upazila,a.district,a.area].filter(Boolean).join(", "))+'</div>'
       +'<div class="place">📱 '+esc(a.mobile)+'</div>'
       +(a.note?'<div class="fb-msg">'+esc(a.note)+'</div>':"")
@@ -5370,10 +6142,23 @@ function saveAdminEdit(){
   else db.ref("donors/"+editDonorId).update(upd).then(done).catch(()=>toast("Save হয়নি"));
 }
 function adminDeleteDonor(id){
-  if(!confirm("এই ডোনার delete করবেন?"))return;
-  deletePhoto(id);
-  if(DEMO){delete donors[id];renderAll();}
-  else db.ref("donors/"+id).remove().catch(()=>toast("Delete হয়নি"));
+  const d=donors[id];if(!d)return;
+  const coordKey=(d.coordinatorId&&coordinators[d.coordinatorId])?d.coordinatorId:findCoordKeyByMobile(d.mobile);
+  const msg=coordKey
+    ?"⚠️ তিনি উপজেলা কো-অর্ডিনেটরও। ডোনার delete করলে কো-অর্ডিনেটর পদ থাকবে, শুধু ডোনার তালিকা থেকে নাম যাবে। Delete করবেন?"
+    :"এই ডোনার delete করবেন?";
+  if(!confirm(msg))return;
+  const coord=coordKey?coordinators[coordKey]:null;
+  if(d.photoId===id&&(!coord||coord.photoId!==id))deletePhoto(id);
+  if(DEMO){
+    delete donors[id];
+    coordKeysByMobile(d.mobile).forEach(k=>delete coordinators[k].donorId);
+    renderAll();return;
+  }
+  const upd={};upd["donors/"+id]=null;
+  coordKeysByMobile(d.mobile).forEach(k=>{upd["coordinators/"+k+"/donorId"]=null;});
+  db.ref().update(upd).then(()=>toast("ডোনার delete হয়েছে"))
+    .catch(()=>toast("Delete হয়নি"));
 }
 function adminRequestDone(id){
   if(DEMO){requests[id].status="done";renderAll();}
@@ -5385,36 +6170,175 @@ function adminRequestDelete(id){
   else db.ref("requests/"+id).remove().catch(()=>toast("Delete হয়নি"));
 }
 
-function adminApproveCoordinator(id){
-  const a=coordApps[id];if(!a)return;
-  const newId=newRecordId("coordinators");
-  const data={name:a.name,mobile:a.mobile,district:a.district,upazila:a.upazila,area:a.area||"",note:"",memberId:a.memberId||newMemberId(),createdAt:Date.now(),updatedAt:Date.now()};
-  if(a.photoUrl){data.photoUrl=a.photoUrl;data.photoId=a.photoId||"";}
-  else if(a.photoId)data.photoId=newId;
-  const done=()=>toast("কো-অর্ডিনেটর অনুমোদন হয়েছে ✅");
-  const copyPhoto=()=>{
-    if(a.photoUrl||!a.photoId)return Promise.resolve();
-    return loadPhoto(a.photoId).then(u=>{
+
+/* Coordinator-er donor record nischit kora: thakle link, na thakle auto toiri.
+   Ek Member ID, coordinator post thik thake, double donor/ID hoy na. */
+function ensureDonorForCoordinator(coordKey,c,opt){
+  opt=opt||{};
+  const existKey=coordDonorKey(coordKey,c);
+  const donorKey=existKey||newRecordId("donors");
+  const exist=existKey?donors[existKey]:null;
+  const group=c.group||opt.group||(exist?exist.group:"")||"";
+  if(!exist&&!group)return Promise.reject(new Error("group-lagbe"));
+  const memberId=exist?memberIdFor(existKey,exist):(c.memberId||newMemberId());
+  const alt=(c.memberId&&c.memberId!==memberId)?c.memberId:(c.altMemberId||"");
+  const appPhotoId=opt.appPhotoId||"", appPhotoUrl=opt.appPhotoUrl||"";
+  const coordPhotoId=appPhotoId?donorKey:(c.photoId||(exist?exist.photoId:"")||"");
+  const coordPhotoUrl=appPhotoUrl||c.photoUrl||(exist?exist.photoUrl:"")||"";
+  const coordData={};
+  ["name","mobile","district","upazila","area","note","createdAt","photoUrl","photoId",
+   "memberId","group","gender","lastDonation","neverDonated","altMemberId","donorId"]
+   .forEach(k=>{if(c[k]!==undefined)coordData[k]=c[k];});
+  Object.assign(coordData,{group:group,donorId:donorKey,memberId:memberId,updatedAt:Date.now()});
+  if(alt)coordData.altMemberId=alt;else delete coordData.altMemberId;
+  if(coordPhotoId)coordData.photoId=coordPhotoId;else delete coordData.photoId;
+  if(coordPhotoUrl)coordData.photoUrl=coordPhotoUrl;else delete coordData.photoUrl;
+  delete coordData.existingDonor;
+  const donorCreate=exist?null:{
+    name:c.name,mobile:normMobile(c.mobile),group:group,gender:c.gender||"",
+    district:c.district,upazila:c.upazila,area:c.area||"",
+    lastDonation:c.lastDonation||"",neverDonated:!c.lastDonation,available:true,
+    memberId:memberId,isCoordinator:true,coordinatorId:coordKey,
+    createdAt:Date.now(),updatedAt:Date.now()};
+  if(donorCreate){
+    if(coordPhotoId)donorCreate.photoId=coordPhotoId;
+    if(coordPhotoUrl)donorCreate.photoUrl=coordPhotoUrl;
+  }
+  const donorUpdate=exist?{isCoordinator:true,coordinatorId:coordKey,memberId:memberId,updatedAt:Date.now()}:null;
+  if(exist){
+    if(!exist.group&&group)donorUpdate.group=group;
+    if(appPhotoId)donorUpdate.photoId=donorKey;
+    else if(!exist.photoId&&c.photoId)donorUpdate.photoId=c.photoId;
+    if(appPhotoUrl)donorUpdate.photoUrl=appPhotoUrl;
+    else if(!exist.photoUrl&&c.photoUrl)donorUpdate.photoUrl=c.photoUrl;
+  }
+  const result={donorKey:donorKey,created:!exist,memberId:memberId};
+  const copyAppPhoto=()=>{
+    if(!appPhotoId||appPhotoUrl||!opt.appId)return Promise.resolve();
+    return loadPhoto(appPhotoId).then(u=>{
       if(!u)return;
-      if(DEMO){demoPhotos[newId]={data:u,updatedAt:Date.now()};}
-      else return db.ref("photos/"+newId).set({data:u,updatedAt:Date.now()});
-    }).then(()=>{if(photoCache[a.photoId])photoCache[newId]=photoCache[a.photoId];});
+      if(DEMO){demoPhotos[donorKey]={data:u,updatedAt:Date.now()};}
+      else return db.ref("photos/"+donorKey).set({data:u,updatedAt:Date.now()});
+    }).then(()=>{if(photoCache[opt.appId])photoCache[donorKey]=photoCache[opt.appId];});
   };
   if(DEMO){
-    coordinators[newId]=data;
-    copyPhoto().then(()=>{delete coordApps[id];deletePhoto(id);renderAll();done();});
-  }else{
-    saveRecord("coordinators",data,newId)
-      .then(copyPhoto)
-      .then(()=>db.ref("coordinatorApplications/"+id).remove())
-      .then(()=>deletePhoto(id))
-      .then(done)
-      .catch(()=>toast("অনুমোদন হয়নি"));
+    coordinators[coordKey]=coordData;
+    if(donorCreate)donors[donorKey]=donorCreate;
+    else Object.assign(donors[donorKey],donorUpdate);
+    return copyAppPhoto().then(()=>{
+      if(opt.appId){delete coordApps[opt.appId];if(appPhotoId&&appPhotoId!==donorKey)deletePhoto(appPhotoId);}
+      renderAll();return result;
+    });
   }
+  return copyAppPhoto().then(()=>{
+    const upd={};
+    upd["coordinators/"+coordKey]=coordData;
+    if(donorCreate)upd["donors/"+donorKey]=donorCreate;
+    else Object.keys(donorUpdate).forEach(k=>{upd["donors/"+donorKey+"/"+k]=donorUpdate[k];});
+    if(opt.appId){
+      upd["coordinatorApplications/"+opt.appId]=null;
+      if(appPhotoId&&!appPhotoUrl&&appPhotoId!==donorKey)upd["photos/"+appPhotoId]=null;
+    }
+    return db.ref().update(upd);
+  }).then(()=>result);
+}
+function coordLinkStatus(coordKey,c){
+  if(coordIsLinked(coordKey,c))return "linked";
+  if(coordDonorKey(coordKey,c))return "match";
+  if(c.group)return "create";
+  return "needGroup";
+}
+function renderAdminCoordLink(){
+  const box=$("adminCoordLink");if(!box)return;
+  const list=Object.keys(coordinators).map(id=>[id,coordinators[id],coordLinkStatus(id,coordinators[id])])
+    .sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name),"bn"));
+  if(!list.length){box.innerHTML='<div class="empty">কোনো কো-অর্ডিনেটর নেই।</div>';return;}
+  const pending=list.filter(x=>x[2]!=="linked");
+  const statusTxt={linked:"✅ ডোনার তালিকায় আছে, ID একটাই",
+    match:"🔄 ডোনার আছে — auto মিলানো হচ্ছে, ID একটা হবে",
+    create:"🔄 ডোনার তালিকায় auto যোগ হচ্ছে",
+    needGroup:"⚠️ রক্তের গ্রুপ নেই — গ্রুপ বেছে দিলেই auto যোগ হবে"};
+  box.innerHTML='<p class="muted">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর • '
+    +toBnNum(list.length-pending.length)+' জন মিলানো আছে • '+toBnNum(pending.length)+' জন বাকি</p>'
+    +(pending.length?'<p class="hint">🔄 বাকিদের auto মিলানো হচ্ছে — কোনো বাটন চাপতে হবে না।</p>'
+      :'<div class="empty">✅ সব কো-অর্ডিনেটর ডোনার তালিকায় আছেন, সবার ID কার্ড একটাই।</div>')
+    +list.map(x=>{
+      const c=x[1],st=x[2];
+      return '<div class="donor"><div class="badge-group">'+esc(c.group||"🧑‍🤝‍🧑")+'</div><div class="info">'
+        +'<div class="name">'+esc(c.name)+'</div>'
+        +'<div class="place">📱 '+esc(c.mobile)+' • 📍 '+esc([c.upazila,c.district,c.area].filter(Boolean).join(", "))+'</div>'
+        +'<div class="place">'+statusTxt[st]+'</div>'
+        +(st==="needGroup"?'<label>রক্তের গ্রুপ বাছুন</label><select id="linkGroup-'+esc(x[0])+'"><option value="">গ্রুপ বাছুন</option>'
+          +GROUPS.map(g=>'<option value="'+g+'">'+g+'</option>').join("")+'</select>':"")
+        +(st==="needGroup"?'<div class="actions"><button class="act small done" onclick="adminLinkOneCoordinator(\''+x[0]+'\')">➕ গ্রুপ দিয়ে ডোনার তালিকায় যোগ করুন</button></div>':"")
+        +'</div></div>';
+    }).join("");
+}
+function adminLinkOneCoordinator(coordKey){
+  if(!isAdmin)return Promise.resolve(false);
+  const c=coordinators[coordKey];if(!c)return Promise.resolve(false);
+  const sel=$("linkGroup-"+coordKey);
+  const group=c.group||(sel?sel.value:"");
+  if(!coordDonorKey(coordKey,c)&&!group){toast("আগে রক্তের গ্রুপ বাছুন");return Promise.resolve(false);}
+  return ensureDonorForCoordinator(coordKey,c,{group:group}).then(r=>{
+    toast(r.created?"ডোনার তালিকায় যোগ হয়েছে ✅ ID একটাই":"মিলিয়ে দেওয়া হয়েছে ✅ ID একটাই");
+    if(DEMO)renderAll();
+    return true;
+  }).catch(()=>{toast("হয়নি — Rules Publish করা আছে কিনা দেখুন");return false;});
+}
+/* Admin login / Admin Panel khulle purono double record nije nije single.
+   Public visitor data bodlate pare na (rules admin-only), kintu ID card
+   sobar kache mobile diye dedupe kore single-i dekhay. */
+function autoMergeCoordinators(){
+  if(!isAdmin||autoMergeRunning||!dataLoaded||!coordDataLoaded)return Promise.resolve(0);
+  const ready=Object.keys(coordinators).filter(id=>{
+    const st=coordLinkStatus(id,coordinators[id]);
+    return st!=="linked"&&st!=="needGroup"&&!autoMergeTried[id];
+  });
+  if(!ready.length)return Promise.resolve(0);
+  autoMergeRunning=true;
+  let done=0;
+  return ready.reduce((chain,id)=>chain.then(()=>{
+    autoMergeTried[id]=true;
+    const c=coordinators[id];
+    if(!c||coordLinkStatus(id,c)==="linked")return;
+    return ensureDonorForCoordinator(id,c,{group:c.group||""})
+      .then(()=>{done++;}).catch(()=>{});
+  }),Promise.resolve()).then(()=>{
+    autoMergeRunning=false;
+    if(done)toast(toBnNum(done)+" জন কো-অর্ডিনেটর-ডোনার auto মিলানো হয়েছে ✅ ID একটাই");
+    if(DEMO&&done)renderAll();
+    return done;
+  });
+}
+function adminApproveCoordinator(id){
+  const a=coordApps[id];if(!a)return;
+  if(findCoordKeyByMobile(a.mobile)){
+    toast("এই মোবাইল দিয়ে আগেই কো-অর্ডিনেটর আছেন — ডুপ্লিকেট হবে না। আবেদনটা বাতিল করে দিন।");
+    return;
+  }
+  const sel=$("caGroup-"+id);
+  const group=a.group||(sel?sel.value:"")||"";
+  const existKey=findDonorKeyByMobile(a.mobile);
+  if(!existKey&&!group){toast("আগে রক্তের গ্রুপ বাছুন — ডোনার তালিকার জন্য লাগবে");return;}
+  const newId=newRecordId("coordinators");
+  const data={name:a.name,mobile:a.mobile,group:group,gender:a.gender||"",
+    lastDonation:a.lastDonation||"",neverDonated:!!a.neverDonated,
+    district:a.district,upazila:a.upazila,area:a.area||"",note:"",
+    memberId:a.memberId||newMemberId(),createdAt:Date.now(),updatedAt:Date.now()};
+  if(a.photoUrl){data.photoUrl=a.photoUrl;data.photoId=a.photoId||"";}
+  else if(a.photoId)data.photoId=a.photoId;
+  ensureDonorForCoordinator(newId,data,{group:group,appId:id,
+    appPhotoId:a.photoId||"",appPhotoUrl:a.photoUrl||""})
+    .then(r=>toast(r.created
+      ?"কো-অর্ডিনেটর অনুমোদন + ডোনার তালিকায় যোগ হয়েছে ✅"
+      :"কো-অর্ডিনেটর অনুমোদন হয়েছে, ডোনারের সাথে মিলিয়ে দেওয়া হয়েছে ✅"))
+    .catch(()=>toast("অনুমোদন হয়নি — Rules Publish করা আছে কিনা দেখুন"));
 }
 function adminRejectCoordinator(id){
-  if(!confirm("এই আবেদন বাতিল করবেন?"))return;
-  deletePhoto(id);
+  const a=coordApps[id];
+  if(!confirm("এই কো-অর্ডিনেটর আবেদন বাতিল করবেন?\n\nডোনার তালিকায় তার নাম থাকবে — তিনি ডোনার হিসেবে থাকবেন। ডোনারও মুছতে চাইলে ডোনার তালিকা থেকে আলাদা delete করুন।"))return;
+  if(a&&a.photoId&&a.photoId!==a.donorId&&!(a.donorId&&donors[a.donorId]&&donors[a.donorId].photoId===a.photoId))deletePhoto(a.photoId);
   if(DEMO){delete coordApps[id];renderAll();}
   else db.ref("coordinatorApplications/"+id).remove().catch(()=>toast("বাতিল হয়নি"));
 }
@@ -5422,45 +6346,83 @@ function adminEditCoordinator(id){
   editCoordId=id;const c=coordinators[id];
   $("acName").value=c.name||"";$("acMobile").value=c.mobile||"";$("acDistrict").value=c.district||"";
   $("acUpazila").value=c.upazila||"";$("acArea").value=c.area||"";
+  if($("acGroup"))$("acGroup").value=c.group||(coordDonorKey(id,c)?donors[coordDonorKey(id,c)].group:"")||"";
+  if($("acLast"))$("acLast").value=c.lastDonation||"";
   $("acName").scrollIntoView({behavior:"smooth"});
 }
 function clearCoordForm(){
   editCoordId=null;
-  ["acName","acMobile","acUpazila","acArea"].forEach(id=>$(id).value="");
-  $("acDistrict").value="";showMsg("acErr","");showMsg("acOk","");
+  ["acName","acMobile","acUpazila","acArea","acLast"].forEach(id=>{if($(id))$(id).value="";});
+  $("acDistrict").value="";if($("acGroup"))$("acGroup").value="";showMsg("acErr","");showMsg("acOk","");
 }
 function saveCoordinator(){
   showMsg("acErr","");showMsg("acOk","");
   const name=$("acName").value.trim(),mobile=normMobile($("acMobile").value);
+  const group=$("acGroup")?$("acGroup").value:"";
   if(!name)return showMsg("acErr","নাম লিখুন।");
   if(!validMobile(mobile))return showMsg("acErr","সঠিক মোবাইল নম্বর দিন।");
   const geo=validateGeo("acDistrict","acUpazila","acErr",{districtRequired:true,upazilaRequired:true});
   if(!geo)return;
   const district=geo.district,upazila=geo.upazila;
+  const dupCoord=Object.keys(coordinators).find(k=>k!==editCoordId&&normMobile(coordinators[k].mobile)===mobile);
+  if(dupCoord)return showMsg("acErr","এই মোবাইল নম্বর দিয়ে আগেই কো-অর্ডিনেটর আছেন।");
   const oldC=editCoordId?coordinators[editCoordId]:null;
-  const data={name:name,mobile:mobile,district:district,upazila:upazila,area:geoArea(geo,$("acArea").value),
-    note:oldC?(oldC.note||""):"",memberId:oldC?(oldC.memberId||memberIdFor(editCoordId,oldC)):newMemberId(),
+  const existDonorKey=findDonorKeyByMobile(mobile);
+  const finalGroup=group||(oldC?oldC.group:"")||(existDonorKey?donors[existDonorKey].group:"")||"";
+  if(!existDonorKey&&!finalGroup)
+    return showMsg("acErr","রক্তের গ্রুপ বাছুন — কো-অর্ডিনেটর ডোনার তালিকায়ও থাকবেন।");
+  const coordKey=editCoordId||newRecordId("coordinators");
+  const data={name:name,mobile:mobile,group:finalGroup,gender:oldC?(oldC.gender||""):"",
+    lastDonation:($("acLast")&&$("acLast").value)||(oldC?oldC.lastDonation||"":""),
+    neverDonated:!(($("acLast")&&$("acLast").value)||(oldC&&oldC.lastDonation)),
+    district:district,upazila:upazila,area:geoArea(geo,$("acArea").value),
+    note:oldC?(oldC.note||""):"",
+    memberId:oldC?(oldC.memberId||memberIdFor(editCoordId,oldC))
+      :(existDonorKey?memberIdFor(existDonorKey,donors[existDonorKey]):newMemberId()),
     createdAt:oldC?(oldC.createdAt||Date.now()):Date.now(),updatedAt:Date.now()};
+  if(oldC&&oldC.altMemberId)data.altMemberId=oldC.altMemberId;
+  if(oldC&&oldC.donorId)data.donorId=oldC.donorId;
   if(oldC&&oldC.photoUrl){data.photoUrl=oldC.photoUrl;data.photoId=oldC.photoId||"";}
   else if(oldC&&oldC.photoId)data.photoId=oldC.photoId;
-  const done=()=>{showMsg("acOk","✅ Save হয়েছে।");toast("Save হয়েছে ✅");clearCoordForm();};
-  if(DEMO){
-    if(editCoordId)coordinators[editCoordId]=data;else coordinators["demo"+Date.now()]=data;
-    renderAll();done();
-  }else if(editCoordId)db.ref("coordinators/"+editCoordId).set(data).then(done).catch(()=>showMsg("acErr","Save হয়নি।"));
-  else db.ref("coordinators").push(data).then(done).catch(()=>showMsg("acErr","Save হয়নি।"));
+  ensureDonorForCoordinator(coordKey,data,{group:finalGroup})
+    .then(r=>{
+      showMsg("acOk",r.created?"✅ Save হয়েছে। ডোনার তালিকায়ও যোগ হয়েছেন, ID কার্ড একটাই।"
+        :"✅ Save হয়েছে। ডোনার তালিকার সাথে মিলানো আছে, ID কার্ড একটাই।");
+      toast("Save হয়েছে ✅");clearCoordForm();if(DEMO)renderAll();
+    })
+    .catch(()=>showMsg("acErr","Save হয়নি — Rules Publish করা আছে কিনা দেখুন।"));
 }
 function adminDeleteCoordinator(id){
-  if(!confirm("এই কো-অর্ডিনেটর delete করবেন?"))return;
-  deletePhoto(id);
-  if(DEMO){delete coordinators[id];renderAll();}
-  else db.ref("coordinators/"+id).remove().catch(()=>toast("Delete হয়নি"));
+  const c=coordinators[id];if(!c)return;
+  const donorKey=coordDonorKey(id,c);
+  const msg=donorKey
+    ?"⚠️ তিনি ডোনার তালিকায়ও আছেন। কো-অর্ডিনেটর delete করলে ডোনার তালিকায় নাম থাকবে, শুধু কো-অর্ডিনেটর পদ যাবে। Delete করবেন?"
+    :"এই কো-অর্ডিনেটর delete করবেন?";
+  if(!confirm(msg))return;
+  const donor=donorKey?donors[donorKey]:null;
+  if(c.photoId===id&&(!donor||donor.photoId!==id))deletePhoto(id);
+  const otherCoord=coordKeysByMobile(c.mobile).filter(k=>k!==id)[0]||null;
+  if(DEMO){
+    delete coordinators[id];
+    if(donor&&!otherCoord){donor.isCoordinator=false;delete donor.coordinatorId;}
+    else if(donor)donor.coordinatorId=otherCoord;
+    renderAll();return;
+  }
+  const upd={};upd["coordinators/"+id]=null;
+  if(donorKey&&!otherCoord){
+    upd["donors/"+donorKey+"/isCoordinator"]=false;
+    upd["donors/"+donorKey+"/coordinatorId"]=null;
+  }else if(donorKey&&otherCoord){
+    upd["donors/"+donorKey+"/coordinatorId"]=otherCoord;
+  }
+  db.ref().update(upd).then(()=>toast("কো-অর্ডিনেটর delete হয়েছে, ডোনার তালিকায় নাম আছে"))
+    .catch(()=>toast("Delete হয়নি"));
 }
 function renderAdminVolunteers(){
   const box=$("adminVolunteers");if(!box)return;
-  const dist=geoDistrictValue("avDistrict"), upaRaw=$("avUpazila")?$("avUpazila").value.trim():"", upa=geoUpazilaValue("avDistrict","avUpazila");
+  const distRaw=$("avDistrict")?$("avDistrict").value.trim():"", dist=geoDistrictValue("avDistrict"), upaRaw=$("avUpazila")?$("avUpazila").value.trim():"";
   let list=Object.keys(volunteers).map(id=>[id,volunteers[id]]);
-  if(dist&&dist!=="__invalid__")list=list.filter(x=>x[1].district===dist);
+  if(distRaw)list=list.filter(x=>placeDistrictMatches(x[1],distRaw));
   if(upaRaw)list=list.filter(x=>placeUpazilaMatches(x[1],(dist&&dist!=="__invalid__")?dist:"",upaRaw));
   list.sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
   box.innerHTML='<p class="muted">'+toBnNum(list.length)+' জন স্বেচ্ছাসেবী</p>'
@@ -5555,15 +6517,17 @@ function previewCsv(ev){
       const seen=new Set();const out=[];let dup=0,bad=0;
       rows.slice(1).forEach(r=>{
         const mobile=normMobile(r[ci.mobile]||""),group=csvGroup(r[ci.group]),name=String(r[ci.name]||"").trim();
-        if(!name||!validMobile(mobile)||!group){bad++;return;}
+        const csvDist=ci.district>=0?csvDistrict(r[ci.district]):"";
+        const csvUpa=ci.upazila>=0?csvUpazila(r[ci.upazila],csvDist):"";
+        if(!name||!validMobile(mobile)||!group||!csvDist||!csvUpa){bad++;return;}
         if(existing.has(mobile)||seen.has(mobile)){dup++;return;}
         seen.add(mobile);
         const last=ci.last>=0?csvDate(r[ci.last]):"";
         let gender=ci.gender>=0?String(r[ci.gender]||"").trim():"";
         if(/female|মহিলা/i.test(gender))gender="মহিলা";else if(/male|পুরুষ/i.test(gender))gender="পুরুষ";
         out.push({name:name,mobile:mobile,group:group,gender:gender,
-          district:ci.district>=0?csvDistrict(r[ci.district]):"",
-          upazila:ci.upazila>=0?csvUpazila(r[ci.upazila],ci.district>=0?csvDistrict(r[ci.district]):""):"",
+          district:csvDist,
+          upazila:csvUpa,
           area:csvArea(ci.area>=0?r[ci.area]:"",ci.upazila>=0?r[ci.upazila]:"",ci.district>=0?csvDistrict(r[ci.district]):""),
           lastDonation:last,neverDonated:!last,available:true,memberId:newMemberId(),createdAt:Date.now()});
       });
@@ -5613,11 +6577,11 @@ function toggleTheme(){
 /* ===== v2.4: joruri button -> coordinator quick list ===== */
 function renderEmergencyCoords(){
   const box=$("emergencyCoordList");if(!box)return;
-  const dist=geoDistrictValue("eCoordDistrict");
+  const distRaw=$("eCoordDistrict")?$("eCoordDistrict").value.trim():"";
   let list=Object.keys(coordinators).map(id=>[id,coordinators[id]]);
-  if(dist)list=list.filter(x=>x[1].district===dist);
+  if(distRaw)list=list.filter(x=>placeDistrictMatches(x[1],distRaw));
   list.sort((a,b)=>String(a[1].district).localeCompare(String(b[1].district),"bn")||String(a[1].upazila).localeCompare(String(b[1].upazila),"bn"));
-  box.innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর'+(dist?" — "+esc(dist):" — সারা বাংলাদেশ")+'</p>'
+  box.innerHTML='<p class="muted" style="margin:2px 4px 10px">'+toBnNum(list.length)+' জন কো-অর্ডিনেটর'+(distRaw?" — "+esc(distRaw):" — সারা বাংলাদেশ")+'</p>'
     +(list.length?list.map(x=>coordinatorCard(x[0],x[1],false)).join("")
       :'<div class="card empty"><span class="eic">🧑‍🤝‍🧑</span>এই জেলায় এখনো কোনো কো-অর্ডিনেটর নেই।<br>উপরে অনুরোধ পোস্ট করুন, বা 999-এ কল করুন।</div>');
   hydrateLazyPhotos(box);
@@ -5632,7 +6596,7 @@ function requestById(id){
 function matchedDonors(q){
   const score=d=>{
     let sc=0;
-    if(d.district===q.district)sc+=2;
+    if(q.district&&placeDistrictMatches(d,q.district))sc+=2;
     if(q.upazila&&placeUpazilaMatches(d,q.district,q.upazila))sc+=1;
     return sc;
   };
@@ -5849,10 +6813,10 @@ function renderEmergencyNumbers(){
   if(localCard)localCard.style.display=(numCat==="national")?"none":"block";
   const titleEl=$("localNumbersTitle");
   if(titleEl)titleEl.textContent=numCat==="all"?"☎️ এলাকার নম্বর (অ্যাম্বুলেন্স, ডাক্তার, অ্যাডভোকেট, হাসপাতাল)":(CONTACT_CAT_LABEL[numCat]||"☎️ এলাকার নম্বর")+" নম্বর";
-  const dist=geoDistrictValue("enDistrict");
+  const distRaw=$("enDistrict")?$("enDistrict").value.trim():"";
   let local=Object.keys(emergencyContacts).map(id=>[id,emergencyContacts[id]]);
   if(numCat!=="all")local=local.filter(x=>x[1].category===numCat);
-  if(dist&&dist!=="__invalid__")local=local.filter(x=>!x[1].district||x[1].district===dist);
+  if(distRaw)local=local.filter(x=>!x[1].district||placeDistrictMatches(x[1],distRaw));
   local=local.filter(x=>matchQ(x[1].name||"",x[1].number||"",[x[1].upazila,x[1].district,x[1].area,x[1].note].filter(Boolean).join(" ")));
   local.sort((a,b)=>String(a[1].district||"").localeCompare(String(b[1].district||""),"bn")||String(a[1].name).localeCompare(String(b[1].name),"bn"));
   const localBox=$("localNumbers");
@@ -5896,7 +6860,7 @@ function submitEmergencyApplication(){
     toast("নম্বর পাঠানো হয়েছে ✅");
     ["naName","naNumber","naUpazila","naArea","naNote"].forEach(id=>$(id).value="");
     $("naDistrict").value="";
-  }).catch(e=>showMsg("naErr","পাঠানো যায়নি — আবার চেষ্টা করুন। ("+(e.code||e.message)+")"))
+  }).catch(e=>showMsg("naErr",saveFailMsg(e)))
   .finally(()=>$("naBtn").disabled=false);
 }
 function renderAdminEmergencyApps(){
@@ -6127,14 +7091,20 @@ function setSync(){
 }
 function init(){
   document.querySelectorAll(".logo-img").forEach(i=>i.src=LOGO_URI);
-  document.querySelectorAll("[data-dev-photo]").forEach(i=>i.src=DEV_PHOTO_URI);
+  document.querySelectorAll("[data-dev-photo]").forEach(i=>{i.style.display="";i.src=DEV_PHOTO_URI;});
   try{history.replaceState({view:"home"},"",location.pathname+location.search);}catch(e){}
   initForms();applyThemeUI();initChat();updateInstallTile();updateAlertToggle();
+  if(/[?&]install=1/.test(location.search)&&!isInstalledApp()){
+    try{localStorage.removeItem("blInstallDismissAt");}catch(e){}
+    renderInstallBanner();
+    setTimeout(()=>toast(installPromptReady()?"📱 Install চাপ দিয়ে Allow দিন — হোম স্ক্রিনে চলে আসবে":"📱 উপরের Install বাটনে চাপুন — Allow চাইলে Allow দিন, হোম স্ক্রিনে চলে আসবে"),600);
+  }
   if(DEMO){
     $("demoBanner").style.display="block";
     $("adminDemoHint").style.display="block";
     $("demoAdminBtn").style.display="block";
-    loadDemo();dataLoaded=true;setSync();renderAll();openDeepLink();
+    loadDemo();dataLoaded=true;setSync();renderAll();
+    if(!applyRegistrationGate())openDeepLink();
     return;
   }
   try{
@@ -6151,13 +7121,14 @@ function init(){
       const b=$("demoBanner");b.textContent="⚠️ ডাটা লোড হয়নি — Firebase Rules Publish করা আছে কিনা দেখুন। Rules Publish না হলে ডোনার তালিকা আসবে না।";b.style.display="block";renderAll();});
   db.ref("requests").on("value",s=>{requests=s.val()||{};renderAll();},()=>{dataError=true;setSync();});
   startRequestAlerts();
-  db.ref("coordinators").on("value",s=>{coordinators=s.val()||{};renderAll();},()=>{dataError=true;setSync();});
+  db.ref("coordinators").on("value",s=>{coordinators=s.val()||{};coordDataLoaded=true;renderAll();},()=>{dataError=true;setSync();});
   db.ref("emergencyContacts").on("value",s=>{emergencyContacts=s.val()||{};renderAll();},()=>{});
-  db.ref("settings").on("value",s=>{const v=s.val()||{};settingsDriveUrl=v.driveUploadUrl||"";},()=>{});
+  db.ref("settings").on("value",s=>{const v=s.val()||{};settingsDriveUrl=v.driveUploadUrl||"";settingsFacebookUrl=v.facebookPageUrl||"";renderFacebookLinks();},()=>{});
   auth.onAuthStateChanged(user=>{
     isAdmin=!!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL);
     if(user&&!isAdmin){auth.signOut();showMsg("aErr","এই email admin না।");}
     if(isAdmin){
+      autoMergeTried={};
       db.ref("feedback").on("value",s=>{feedbacks=s.val()||{};renderAdmin();});
       db.ref("coordinatorApplications").on("value",s=>{coordApps=s.val()||{};renderAdmin();});
       db.ref("volunteers").on("value",s=>{volunteers=s.val()||{};renderAdmin();});
@@ -6169,7 +7140,8 @@ function init(){
     renderAdmin();
     if(curView==="chat")renderChat(false);
   });
-  setSync();openDeepLink();
+  setSync();
+  if(!applyRegistrationGate())openDeepLink();
 }
 let idDeepLinkDone=false;
 function openIdDeepLink(){
@@ -6193,7 +7165,7 @@ function openDeepLink(){
     openIdDeepLink();
   }catch(e){}
 }
-window.__geo={GEO:GEO,findDistrict:findDistrict,findUpazila:findUpazila,geoItemsFor:geoItemsFor};
+window.__geo={GEO:GEO,findDistrict:findDistrict,findUpazila:findUpazila,geoItemsFor:geoItemsFor,placeParts:placeParts,placeDistrictMatches:placeDistrictMatches,placeUpazilaMatches:placeUpazilaMatches,upazilaNameVariants:upazilaNameVariants,districtNameVariants:districtNameVariants};
 document.addEventListener("DOMContentLoaded",init);
 </script>
 </body>
