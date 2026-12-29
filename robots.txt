@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blood-lagbe-com.vercel.app/sitemap.xml
