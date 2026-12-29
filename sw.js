@@ -1,5 +1,5 @@
-/* blood.lagbe service worker v3.11 — app shell cache, offline fallback */
-const CACHE = "blood-lagbe-v3.11";
+/* blood.lagbe service worker v3.12 — app shell cache, offline fallback */
+const CACHE = "blood-lagbe-v3.12";
 const SHELL = [
   "./",
   "./index.html",

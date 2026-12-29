@@ -88,10 +88,10 @@ window.addEventListener("appinstalled",function(){window.__blInstalled=true;wind
 }
 </script>
 <!-- ============================================================
-  blood.lagbe  v3.11 (first-visit registration gate: share link click korle age
+  blood.lagbe  v3.12 (verification je kono ekti; first-visit registration gate: share link click korle age
   ডোনার রেজিস্ট্রেশন করুন form, registration chara app-e dhoka jabe na —
   QR ?id= / deep link-eo age registration, tarpor oi page/card) — 2026-12-29
-  v3.8 shoho ager sob purono, deploy korba na — v3.11 final.
+  v3.11 shoho ager sob purono, deploy korba na — v3.12 final.
   Chobi: 240px JPEG ~15-25KB, alada photos/{recordId} node-e. Donor list/dashboard
   chobi download kore na — ID card khulle sudhu oi ekjoner chobi load hoy.
   Install kaj korte index.html-er sathe manifest.webmanifest + sw.js + icon-192.png + icon-512.png
@@ -793,13 +793,13 @@ body.gate-mode #view-register .back-btn{display:none}
   <button type="button" class="big-btn" id="gateOldBtn" style="display:none;background:linear-gradient(135deg,#0a7d42,#12a150)" onclick="toggleGateVerify(true)">✅ আমার আগের রেজিস্ট্রেশন আছে</button>
   <div class="card" id="gateVerifyCard" style="display:none">
     <h2>✅ আগের রেজিস্ট্রেশন যাচাই করুন</h2>
-    <p class="hint">আগে রেজিস্ট্রেশন করা থাকলে নাম, মোবাইল নম্বর ও Member ID দিন — মিললেই অ্যাপে ঢুকতে পারবেন, নতুন রেজিস্ট্রেশন লাগবে না। Member ID আপনার ID কার্ডে লেখা আছে।</p>
+    <p class="hint">আগে রেজিস্ট্রেশন করা থাকলে <b>নাম, মোবাইল নম্বর অথবা Member ID — যে কোনো একটি</b> দিন, মিললেই অ্যাপে ঢুকতে পারবেন। তিনটাই মনে রাখার দরকার নেই, নতুন রেজিস্ট্রেশনও লাগবে না।</p>
     <div class="err" id="vfyErr"></div><div class="ok" id="vfyOk"></div>
-    <label>পুরো নাম <span class="req">*</span></label>
+    <label>পুরো নাম (যে কোনো একটি দিলেই হবে)</label>
     <input id="vfyName" maxlength="80" placeholder="রেজিস্ট্রেশনের সময় দেওয়া নাম" autocomplete="name">
-    <label>মোবাইল নম্বর <span class="req">*</span></label>
+    <label>মোবাইল নম্বর (যে কোনো একটি দিলেই হবে)</label>
     <input id="vfyMobile" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel">
-    <label>Member ID <span class="req">*</span></label>
+    <label>Member ID (যে কোনো একটি দিলেই হবে)</label>
     <input id="vfyId" maxlength="40" placeholder="যেমন: BL-XXXXXX" autocomplete="off">
     <button class="big-btn" id="vfyBtn" onclick="verifyOldRegistration()">✅ যাচাই করে অ্যাপে ঢুকুন</button>
     <button type="button" class="big-btn ghost" onclick="toggleGateVerify(false)">⬅ নতুন রেজিস্ট্রেশন ফরমে ফিরুন</button>
@@ -842,7 +842,7 @@ body.gate-mode #view-register .back-btn{display:none}
     </div>
     <p class="hint">নিবন্ধন করলে আপনার নাম, রক্তের গ্রুপ, জেলা-উপজেলা ও মোবাইল নম্বর রক্ত খোঁজার তালিকায় সবাই দেখতে পাবে, যাতে জরুরি সময়ে কল করতে পারে। ছবি দিলে সেটা ছোট করে অ্যাপের ডাটাবেসে সেভ হবে এবং ID কার্ডে সবাই দেখতে পাবে।</p>
     <button class="big-btn" id="regBtn" onclick="registerDonor()">🩸 ডোনার রেজিস্ট্রেশন করুন</button>
-    <p class="hint" id="gateHint" style="display:none;text-align:center">আগে রেজিস্ট্রেশন করা থাকলে উপরের "✅ আমার আগের রেজিস্ট্রেশন আছে" বাটনে চাপ দিয়ে নাম, মোবাইল নম্বর ও Member ID দিয়ে যাচাই করুন।</p>
+    <p class="hint" id="gateHint" style="display:none;text-align:center">আগে রেজিস্ট্রেশন করা থাকলে উপরের "✅ আমার আগের রেজিস্ট্রেশন আছে" বাটনে চাপ দিয়ে নাম, মোবাইল নম্বর অথবা Member ID — যে কোনো একটি দিয়ে যাচাই করুন।</p>
   </div>
 </section>
 
@@ -1394,7 +1394,7 @@ body.gate-mode #view-register .back-btn{display:none}
       <div id="adminRequests"></div></div>
   </div>
 </section>
-<p style="text-align:center;font-size:12px;opacity:.75;padding:16px 12px 4px;line-height:1.8">blood.lagbe — জরুরি রক্তের জন্য সারা বাংলাদেশের রক্তদাতা খুঁজুন (৬৪ জেলা, ৪৯৫ উপজেলা) · রক্তদানে এগিয়ে আসুন, জীবন বাঁচান · Developer &amp; Founder: MOHAMMED JESMUL HASAN · v3.11 · <a href="#" onclick="go('privacy');return false;" style="color:inherit">📄 Privacy ও সতর্কতা</a><span id="footerFbLink" style="display:none"> · <a href="#" onclick="openFacebookPage();return false;" style="color:inherit">📘 Facebook Page</a></span></p>
+<p style="text-align:center;font-size:12px;opacity:.75;padding:16px 12px 4px;line-height:1.8">blood.lagbe — জরুরি রক্তের জন্য সারা বাংলাদেশের রক্তদাতা খুঁজুন (৬৪ জেলা, ৪৯৫ উপজেলা) · রক্তদানে এগিয়ে আসুন, জীবন বাঁচান · Developer &amp; Founder: MOHAMMED JESMUL HASAN · v3.12 · <a href="#" onclick="go('privacy');return false;" style="color:inherit">📄 Privacy ও সতর্কতা</a><span id="footerFbLink" style="display:none"> · <a href="#" onclick="openFacebookPage();return false;" style="color:inherit">📘 Facebook Page</a></span></p>
 </main>
 
 <div class="chat-pic-modal" id="chatPicModal" onclick="if(event.target===this)closeChatPic()">
@@ -4314,7 +4314,7 @@ function coordinatorCsvText(){
 }
 function jsonBackupText(){
   const withPhoto=Object.values(donors).filter(d=>d.photoId||d.photoUrl).length;
-  return JSON.stringify({app:"blood.lagbe",version:"v3.11",exportedAt:new Date().toISOString(),
+  return JSON.stringify({app:"blood.lagbe",version:"v3.12",exportedAt:new Date().toISOString(),
     note:"Photo data not included (photos alada node-e thake). Donors with photo: "+withPhoto,
     counts:{donors:Object.keys(donors).length,requests:Object.keys(requests).length,
       coordinators:Object.keys(coordinators).length,emergencyContacts:Object.keys(emergencyContacts).length,
@@ -4735,7 +4735,7 @@ function applyRegistrationGate(){
   go("register",{replace:true,force:true});
   return true;
 }
-/* ===== v3.11: purber member verification (name+mobile+Member ID) =====
+/* ===== v3.12: purber member verification (je kono ekti: naam/mobile/Member ID) =====
    Identity check, password na — name/mobile/ID jana thaklei dhukte parbe. */
 function toggleGateVerify(show,silent){
   const vc=$("gateVerifyCard"),rc=$("regCard"),gb=$("gateOldBtn");
@@ -4758,19 +4758,31 @@ function nameMatchVerify(input,stored){
   return at.some(t=>t.length>=3&&bt.includes(t))&&bt.some(t=>t.length>=3&&at.includes(t));
 }
 function findVerifiedRecord(name,mobile,memberId,donorObj,coordObj){
+  /* v3.12: je kono EKTI dilei hobe — mobile / Member ID / naam.
+     Naam-e ekadhik manush mille ambiguous (mobile/ID chaibe). */
   const m=normMobile(mobile);
   const mid=String(memberId||"").trim().toUpperCase().replace(/\s+/g,"");
-  if(!name||!m||!mid)return null;
+  const nm=String(name||"").trim();
+  if(!nm&&!m&&!mid)return null;
   const pools=[["donor",donorObj||{}],["coordinator",coordObj||{}]];
-  for(const [kind,obj] of pools){
-    for(const key of Object.keys(obj)){
-      const rec=obj[key];if(!rec)continue;
-      if(normMobile(rec.mobile)!==m)continue;
-      const ids=[memberIdFor(key,rec),rec.altMemberId||""].map(x=>String(x).trim().toUpperCase().replace(/\s+/g,""));
-      if(!ids.includes(mid))continue;
-      if(!nameMatchVerify(name,rec.name))continue;
-      return {kind:kind,key:key,rec:rec};
-    }
+  const all=[];
+  for(const [kind,obj] of pools)
+    for(const key of Object.keys(obj)){const rec=obj[key];if(rec)all.push({kind:kind,key:key,rec:rec});}
+  const dedupe=list=>{ /* donor+coordinator eki manush (eki mobile) = ekjon, donor age */
+    const seen={},out=[];
+    for(const h of list){const k=normMobile(h.rec.mobile)||h.kind+":"+h.key;if(!seen[k]){seen[k]=1;out.push(h);}}
+    return out;
+  };
+  if(m){const hit=dedupe(all.filter(h=>normMobile(h.rec.mobile)===m));if(hit.length)return hit[0];}
+  if(mid){
+    const hit=dedupe(all.filter(h=>[memberIdFor(h.key,h.rec),h.rec.altMemberId||""]
+      .map(x=>String(x).trim().toUpperCase().replace(/\s+/g,"")).includes(mid)));
+    if(hit.length)return hit[0];
+  }
+  if(nm){
+    const hit=dedupe(all.filter(h=>nameMatchVerify(nm,h.rec.name)));
+    if(hit.length===1)return hit[0];
+    if(hit.length>1)return {ambiguous:true};
   }
   return null;
 }
@@ -4783,17 +4795,19 @@ function vfyFailSave(st){vfyFailMem=st;try{localStorage.setItem("blVfyFails",JSO
 function verifyOldRegistration(){
   showMsg("vfyErr","");showMsg("vfyOk","");
   const name=$("vfyName").value.trim(),mobile=$("vfyMobile").value,memberId=$("vfyId").value.trim();
-  if(!name||!mobile.trim()||!memberId)return showMsg("vfyErr","নাম, মোবাইল নম্বর ও Member ID — তিনটাই দিন।");
+  if(!name&&!mobile.trim()&&!memberId)return showMsg("vfyErr","নাম, মোবাইল নম্বর অথবা Member ID — যে কোনো একটি দিন।");
   if(!DEMO&&!dataLoaded)return showMsg("vfyErr","ডাটা লোড হচ্ছে — কয়েক সেকেন্ড অপেক্ষা করে আবার চাপুন।");
   const st=vfyFailState(),now=Date.now();
   if(st.until&&now<st.until)return showMsg("vfyErr","অনেকবার ভুল হয়েছে — "+Math.ceil((st.until-now)/60000)+" মিনিট পরে আবার চেষ্টা করুন।");
   const hit=findVerifiedRecord(name,mobile,memberId,donors,coordinators);
+  if(hit&&hit.ambiguous)
+    return showMsg("vfyErr","একই নামে কয়েকজন আছে — মোবাইল নম্বর অথবা Member ID দিন।");
   if(!hit){
     const n=(st.until&&now>=st.until)?1:(st.n||0)+1;
     vfyFailSave({n:n,until:n>=5?now+5*60000:0});
     return showMsg("vfyErr",n>=5
       ?"তথ্য মেলেনি। অনেকবার ভুল হয়েছে — ৫ মিনিট পরে আবার চেষ্টা করুন।"
-      :"তথ্য মেলেনি। নাম, মোবাইল নম্বর ও Member ID ঠিক করে আবার দিন। Member ID আপনার ID কার্ডে লেখা আছে।");
+      :"তথ্য মেলেনি। নাম, মোবাইল নম্বর অথবা Member ID — যে কোনো একটি ঠিক করে আবার দিন।");
   }
   vfyFailSave({n:0,until:0});
   markRegistered();
